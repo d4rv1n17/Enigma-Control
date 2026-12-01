@@ -1,0 +1,23 @@
+<Window x:Class="EnigmaControl.PinnedSnapWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="{DynamicResource PinSnapshot}" WindowStyle="None" ResizeMode="CanResizeWithGrip"
+ Topmost="True" ShowInTaskbar="False" MinWidth="255" MinHeight="145"
+ Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}" FontFamily="{StaticResource UiFont}"
+ PreviewKeyDown="HandleKey">
+ <Border BorderBrush="{StaticResource AccentLineBrush}" BorderThickness="1">
+  <DockPanel>
+   <Border DockPanel.Dock="Top" Background="{StaticResource FloatingSurfaceBrush}" Padding="9,4" MouseLeftButtonDown="DragHeader">
+    <DockPanel>
+     <Button DockPanel.Dock="Right" Content="×" FontSize="16" Padding="8,1" Click="Close_Click"
+             AutomationProperties.Name="{DynamicResource QuickCancel}" ToolTip="Esc"/>
+     <Slider DockPanel.Dock="Right" x:Name="Transparency" Style="{StaticResource PremiumSlider}" Minimum=".2" Maximum="1" Value="1" Width="66" Margin="8,0"
+             VerticalAlignment="Center" ToolTip="{DynamicResource PinOpacity}" AutomationProperties.Name="{DynamicResource PinOpacity}"/>
+     <TextBlock Text="{DynamicResource PinSnapshot}" VerticalAlignment="Center" Foreground="{StaticResource AccentBrush}" FontSize="12"/>
+    </DockPanel>
+   </Border>
+   <Image x:Name="Picture" Opacity="{Binding Value, ElementName=Transparency}" Stretch="Uniform"
+          RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,3,3"/>
+  </DockPanel>
+ </Border>
+</Window>

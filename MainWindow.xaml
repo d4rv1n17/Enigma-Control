@@ -1,0 +1,945 @@
+<Window x:Class="EnigmaControl.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:local="clr-namespace:EnigmaControl"
+ Title="Enigma Control" Width="1240" Height="850" MinWidth="930" MinHeight="570"
+ Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+ FontFamily="{StaticResource UiFont}" FontSize="13"
+ WindowStartupLocation="CenterScreen" TextOptions.TextFormattingMode="Ideal" UseLayoutRounding="True"
+ SourceInitialized="Window_SourceInitialized" Loaded="Window_Loaded" PreviewKeyDown="Window_PreviewKeyDown" Closing="Window_Closing">
+ <Window.Resources>
+  <Style x:Key="PageHeader" TargetType="HeaderedContentControl">
+   <Setter Property="Margin" Value="0,0,0,19"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="HeaderedContentControl">
+     <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,17">
+      <DockPanel>
+       <ContentPresenter DockPanel.Dock="Right" VerticalAlignment="Center"/>
+       <StackPanel>
+        <TextBlock Text="{TemplateBinding Header}" Style="{StaticResource H1}" FontSize="34" TextWrapping="Wrap"/>
+        <TextBlock Text="{TemplateBinding Tag}" Style="{StaticResource Body}" Margin="0,5,0,0"/>
+       </StackPanel>
+      </DockPanel>
+     </Border>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <DataTemplate x:Key="ShortcutRow">
+   <Border Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,3,0,3">
+    <DockPanel>
+     <Border DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center">
+      <Border.Style><Style TargetType="Border" BasedOn="{StaticResource Chip}">
+       <Setter Property="Background" Value="{StaticResource Panel2Brush}" />
+       <Style.Triggers><DataTrigger Binding="{Binding IsActive}" Value="True"><Setter Property="Background" Value="{StaticResource AccentSelectionBrush}" /></DataTrigger></Style.Triggers>
+      </Style></Border.Style>
+      <TextBlock Text="{Binding Key}" FontSize="11">
+       <TextBlock.Style><Style TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+        <Style.Triggers><DataTrigger Binding="{Binding IsActive}" Value="True"><Setter Property="Foreground" Value="{StaticResource AccentBrush}" /></DataTrigger></Style.Triggers>
+       </Style></TextBlock.Style>
+      </TextBlock>
+     </Border>
+     <StackPanel VerticalAlignment="Center">
+      <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
+      <TextBlock Text="{Binding Status}" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0">
+       <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+        <DataTrigger Binding="{Binding Status}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+       </Style.Triggers></Style></TextBlock.Style>
+      </TextBlock>
+     </StackPanel>
+    </DockPanel>
+   </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="QuickClipCard">
+   <StackPanel Margin="6,5">
+    <TextBlock Text="{Binding Caption}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+    <TextBlock Text="{Binding Summary}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+   </StackPanel>
+  </DataTemplate>
+  <Style x:Key="EmptyPreview" TargetType="TextBlock" BasedOn="{StaticResource Body}">
+   <Setter Property="HorizontalAlignment" Value="Center"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="TextAlignment" Value="Center"/>
+   <Setter Property="Margin" Value="16"/>
+   <Setter Property="IsHitTestVisible" Value="False"/>
+  </Style>
+  <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Margin" Value="0,0,8,7"/>
+  </Style>
+ </Window.Resources>
+ <Grid>
+ <DockPanel>
+  <Border x:Name="PreferenceNotice" DockPanel.Dock="Top" Visibility="Collapsed" Background="{StaticResource AccentSelectionBrush}"
+          BorderBrush="{StaticResource AccentLineBrush}" BorderThickness="0,0,0,1" Padding="16,9">
+   <DockPanel>
+    <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}"
+               VerticalAlignment="Center" Margin="0,0,10,0"/>
+    <TextBlock x:Name="PreferenceNoticeText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" VerticalAlignment="Center"/>
+   </DockPanel>
+  </Border>
+ <Grid x:Name="PageShell">
+  <Grid.Background>
+   <SolidColorBrush Color="{StaticResource BgColor}"/>
+  </Grid.Background>
+  <Grid.ColumnDefinitions><ColumnDefinition Width="224"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+  <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0" Background="{StaticResource SidebarBrush}">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,23,8,20">
+     <Image Source="Assets/enigma-control.png" Width="37" Height="37" RenderOptions.BitmapScalingMode="HighQuality"/>
+     <TextBlock Text="Enigma Control" FontFamily="{StaticResource DisplayFont}" FontSize="17" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center"/>
+    </StackPanel>
+    <Button DockPanel.Dock="Top" Click="OpenPalette_Click" Margin="13,0,13,11" Padding="11,9"
+            HorizontalContentAlignment="Stretch" AutomationProperties.Name="{DynamicResource FindCommand}">
+     <DockPanel>
+      <Border DockPanel.Dock="Right" Style="{StaticResource AccentChip}"><TextBlock Text="Ctrl+K" FontSize="10" Foreground="{StaticResource AccentBrush}"/></Border>
+      <TextBlock DockPanel.Dock="Left" Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+      <TextBlock Text="{DynamicResource FindCommand}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+     </DockPanel>
+    </Button>
+    <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Margin="13,7,13,12" Padding="0,7,0,0">
+     <Button Click="OpenOverlay_Click" AutomationProperties.Name="{DynamicResource OverlayTitle}" Margin="0" Padding="10,8" HorizontalContentAlignment="Left">
+      <StackPanel Orientation="Horizontal">
+       <TextBlock Text="&#xE8A9;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}" Margin="0,0,9,0"/>
+       <TextBlock Text="{DynamicResource OverlayTitle}"/>
+      </StackPanel>
+     </Button>
+    </Border>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel>
+     <RadioButton x:Name="NavHome" Content="{DynamicResource HomeTitle}" Style="{StaticResource Nav}" Tag="&#xE80F;" GroupName="Pages" Click="NavHome_Click"/>
+     <TextBlock Text="{DynamicResource NavEquipment}" Style="{StaticResource NavGroupLabel}"/>
+     <RadioButton x:Name="NavOverview" Content="{DynamicResource Displays}" Style="{StaticResource Nav}" Tag="&#xE7F4;" GroupName="Pages" Click="NavOverview_Click"/>
+     <RadioButton x:Name="NavSound" Content="{DynamicResource SoundPageTitle}" Style="{StaticResource Nav}" Tag="&#xE767;" GroupName="Pages" Click="NavSound_Click"/>
+     <TextBlock Text="{DynamicResource NavTools}" Style="{StaticResource NavGroupLabel}"/>
+     <RadioButton x:Name="NavSnap" Content="{DynamicResource SnapNav}" Style="{StaticResource Nav}" Tag="&#xE722;" GroupName="Pages" Click="NavSnap_Click"/>
+     <RadioButton x:Name="NavRecorder" Content="{DynamicResource RecorderTitle}" Style="{StaticResource Nav}" Tag="&#xE7C8;" GroupName="Pages" Click="OpenRecorder_Click"/>
+     <RadioButton x:Name="NavClip" Content="{DynamicResource ClipNav}" Style="{StaticResource Nav}" Tag="&#xE77F;" GroupName="Pages" Click="NavClip_Click"/>
+     <TextBlock Text="{DynamicResource NavControl}" Style="{StaticResource NavGroupLabel}"/>
+     <RadioButton x:Name="NavWorkspaces" Content="{DynamicResource Profiles}" Style="{StaticResource Nav}" Tag="&#xE8B7;" GroupName="Pages" Click="NavWorkspaces_Click"/>
+     <RadioButton x:Name="NavScenarios" Content="{DynamicResource ScenariosNav}" Style="{StaticResource Nav}" Tag="&#xE9F3;" GroupName="Pages" Click="OpenScenarios_Click"/>
+     <RadioButton x:Name="NavHotkeys" Content="{DynamicResource Shortcuts}" Style="{StaticResource Nav}" Tag="&#xE765;" GroupName="Pages" Click="NavHotkeys_Click"/>
+     <RadioButton x:Name="NavSettings" Content="{DynamicResource Settings}" Style="{StaticResource Nav}" Tag="&#xE713;" GroupName="Pages" Click="NavSettings_Click"/>
+     <RadioButton x:Name="NavAbout" Content="{DynamicResource AboutTitle}" Style="{StaticResource Nav}" Tag="&#xE946;" GroupName="Pages" Click="NavAbout_Click"/>
+    </StackPanel>
+    </ScrollViewer>
+   </DockPanel>
+  </Border>
+
+  <ScrollViewer x:Name="HomePage" Grid.Column="1" Margin="34,27,26,20" VerticalScrollBarVisibility="Auto">
+   <StackPanel Margin="0,0,8,0" MaxWidth="1440">
+    <Border Style="{StaticResource HeroCard}">
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel VerticalAlignment="Center">
+       <TextBlock Text="{DynamicResource HomeTitle}" Style="{StaticResource H1}" FontSize="37" TextWrapping="Wrap"/>
+       <TextBlock Text="{DynamicResource HomeHint}" Style="{StaticResource Body}" Margin="0,5,0,13"/>
+       <WrapPanel>
+        <Button Content="{DynamicResource FindCommand}" Click="OpenPalette_Click" Style="{StaticResource DiskPrimary}" Margin="0,0,8,5"/>
+        <Button Content="{DynamicResource Shortcuts}" Click="NavHotkeys_Click" Margin="0,0,8,5"/>
+       </WrapPanel>
+      </StackPanel>
+      <Border Grid.Column="1" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="24"
+              Width="116" Height="116" Margin="20,0,2,0" VerticalAlignment="Center" Background="{StaticResource SidebarBrush}">
+       <Image Source="Assets/enigma-control.png" Width="83" Height="83" RenderOptions.BitmapScalingMode="HighQuality"/>
+      </Border>
+     </Grid>
+    </Border>
+    <Border x:Name="WelcomePanel" Style="{StaticResource ControlCard}" Visibility="Collapsed" Margin="0,13,0,0" Padding="16,12">
+     <DockPanel>
+      <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0">
+       <Button Content="{DynamicResource GuideStart}" Click="StartGuide_Click" Margin="0,0,7,0"/>
+       <Button Content="{DynamicResource GuideLater}" Click="DismissWelcome_Click" Margin="0"/>
+      </WrapPanel>
+      <StackPanel>
+       <TextBlock Text="{DynamicResource GuideTitle}" Style="{StaticResource H2}" Foreground="{StaticResource AccentBrush}"/>
+       <TextBlock Text="{DynamicResource GuideOverviewNew}" Style="{StaticResource Body}" Margin="0,4,0,0"/>
+      </StackPanel>
+     </DockPanel>
+    </Border>
+    <TextBlock Text="{DynamicResource HomeTools}" Style="{StaticResource H2}" Margin="0,22,0,6"/>
+    <UniformGrid Columns="3" Margin="0,0,-10,-10">
+     <Button Style="{StaticResource HomeTile}" Click="NavOverview_Click" AutomationProperties.Name="{DynamicResource Displays}">
+      <DockPanel>
+       <TextBlock DockPanel.Dock="Right" Text="&#xE72A;" Style="{StaticResource Icon}" Foreground="{StaticResource MutedBrush}" Margin="10,0,0,0"/>
+       <StackPanel>
+        <Border Style="{StaticResource HomeIcon}" HorizontalAlignment="Left"><TextBlock Text="&#xE7F4;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <TextBlock Text="{DynamicResource Displays}" Style="{StaticResource H2}" TextWrapping="Wrap" Margin="0,10,0,3"/>
+        <TextBlock Text="{DynamicResource HomeDisplays}" Style="{StaticResource Body}"/>
+       </StackPanel>
+      </DockPanel>
+     </Button>
+     <Button Style="{StaticResource HomeTile}" Click="NavSound_Click" AutomationProperties.Name="{DynamicResource SoundPageTitle}">
+      <DockPanel>
+       <TextBlock DockPanel.Dock="Right" Text="&#xE72A;" Style="{StaticResource Icon}" Foreground="{StaticResource MutedBrush}" Margin="10,0,0,0"/>
+       <StackPanel>
+        <Border Style="{StaticResource HomeIcon}" HorizontalAlignment="Left"><TextBlock Text="&#xE767;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <TextBlock Text="{DynamicResource SoundPageTitle}" Style="{StaticResource H2}" TextWrapping="Wrap" Margin="0,10,0,3"/>
+        <TextBlock Text="{DynamicResource HomeAudio}" Style="{StaticResource Body}"/>
+       </StackPanel>
+      </DockPanel>
+     </Button>
+     <Button Style="{StaticResource HomeTile}" Click="NavSnap_Click" AutomationProperties.Name="{DynamicResource SnapNav}">
+      <DockPanel>
+       <TextBlock DockPanel.Dock="Right" Text="&#xE72A;" Style="{StaticResource Icon}" Foreground="{StaticResource MutedBrush}" Margin="10,0,0,0"/>
+       <StackPanel>
+        <Border Style="{StaticResource HomeIcon}" HorizontalAlignment="Left"><TextBlock Text="&#xE722;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <TextBlock Text="{DynamicResource SnapNav}" Style="{StaticResource H2}" TextWrapping="Wrap" Margin="0,10,0,3"/>
+        <TextBlock Text="{DynamicResource HomeSnap}" Style="{StaticResource Body}"/>
+       </StackPanel>
+      </DockPanel>
+     </Button>
+     <Button Style="{StaticResource HomeTile}" Click="OpenRecorder_Click" AutomationProperties.Name="{DynamicResource RecorderTitle}">
+      <DockPanel>
+       <TextBlock DockPanel.Dock="Right" Text="&#xE72A;" Style="{StaticResource Icon}" Foreground="{StaticResource MutedBrush}" Margin="10,0,0,0"/>
+       <StackPanel>
+        <Border Style="{StaticResource HomeIcon}" HorizontalAlignment="Left"><TextBlock Text="&#xE7C8;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <TextBlock Text="{DynamicResource RecorderTitle}" Style="{StaticResource H2}" TextWrapping="Wrap" Margin="0,10,0,3"/>
+        <TextBlock Text="{DynamicResource HomeRecord}" Style="{StaticResource Body}"/>
+       </StackPanel>
+      </DockPanel>
+     </Button>
+     <Button Style="{StaticResource HomeTile}" Click="NavClip_Click" AutomationProperties.Name="{DynamicResource ClipNav}">
+      <DockPanel>
+       <TextBlock DockPanel.Dock="Right" Text="&#xE72A;" Style="{StaticResource Icon}" Foreground="{StaticResource MutedBrush}" Margin="10,0,0,0"/>
+       <StackPanel>
+        <Border Style="{StaticResource HomeIcon}" HorizontalAlignment="Left"><TextBlock Text="&#xE77F;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <TextBlock Text="{DynamicResource ClipNav}" Style="{StaticResource H2}" TextWrapping="Wrap" Margin="0,10,0,3"/>
+        <TextBlock Text="{DynamicResource HomeClip}" Style="{StaticResource Body}"/>
+       </StackPanel>
+      </DockPanel>
+     </Button>
+     <Button Style="{StaticResource HomeTile}" Click="OpenScenarios_Click" AutomationProperties.Name="{DynamicResource ScenariosNav}">
+      <DockPanel>
+       <TextBlock DockPanel.Dock="Right" Text="&#xE72A;" Style="{StaticResource Icon}" Foreground="{StaticResource MutedBrush}" Margin="10,0,0,0"/>
+       <StackPanel>
+        <Border Style="{StaticResource HomeIcon}" HorizontalAlignment="Left"><TextBlock Text="&#xE9F3;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <TextBlock Text="{DynamicResource ScenariosNav}" Style="{StaticResource H2}" TextWrapping="Wrap" Margin="0,10,0,3"/>
+        <TextBlock Text="{DynamicResource HomeScenarios}" Style="{StaticResource Body}"/>
+       </StackPanel>
+      </DockPanel>
+     </Button>
+    </UniformGrid>
+   </StackPanel>
+  </ScrollViewer>
+
+  <ScrollViewer x:Name="OverviewPage" Grid.Column="1" Visibility="Collapsed" Margin="34,27,26,20" VerticalScrollBarVisibility="Auto">
+   <StackPanel Margin="0,0,8,0" MaxWidth="1440">
+    <HeaderedContentControl Header="{DynamicResource Displays}" Tag="{DynamicResource DisplaysPageHint}" Style="{StaticResource PageHeader}">
+     <StackPanel Orientation="Horizontal">
+      <Button Content="{DynamicResource WindowsDisplay}" Click="OpenDisplaySettings_Click" Margin="8,0,0,0"/>
+      <Button Content="{DynamicResource Identify}" Click="IdentifyScreens_Click" Margin="8,0,0,0"/>
+     </StackPanel>
+    </HeaderedContentControl>
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="308"/></Grid.ColumnDefinitions>
+    <Border Style="{StaticResource ControlCard}" VerticalAlignment="Top">
+     <StackPanel>
+      <DockPanel Margin="0,0,0,12">
+       <Border DockPanel.Dock="Right" Style="{StaticResource AccentChip}"><TextBlock x:Name="LayoutCount" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"/></Border>
+       <TextBlock Text="{DynamicResource Layout}" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+      </DockPanel>
+      <TextBlock Text="{DynamicResource DragHint}" Style="{StaticResource Body}"/>
+      <local:MonitorMap x:Name="MonitorEditor" Height="334" Margin="0,14,0,14" AutomationProperties.Name="{DynamicResource Layout}"/>
+      <WrapPanel Margin="0,4,0,0">
+       <Button x:Name="ApplyLayoutButton" Content="{DynamicResource Apply}" Click="ApplyLayout_Click"
+               Style="{StaticResource DiskPrimary}" Margin="0,0,8,7"/>
+       <Button x:Name="ResetLayoutButton" Content="{DynamicResource Discard}" Click="ResetLayout_Click"/>
+       <Button x:Name="UndoLayoutButton" Content="{DynamicResource LayoutUndo}" Click="UndoLayout_Click"/>
+      </WrapPanel>
+      <TextBlock x:Name="LayoutStatus" Style="{StaticResource Body}" Margin="0,3,0,0"/>
+      <Border x:Name="LayoutConfirmation" Visibility="Collapsed" Style="{StaticResource Tip}" Margin="0,8,0,0" Padding="12">
+       <StackPanel>
+        <TextBlock x:Name="ConfirmationTimer" Style="{StaticResource H2}"/>
+        <WrapPanel Margin="0,9,0,0">
+         <Button Content="{DynamicResource Keep}" Click="KeepLayout_Click" Style="{StaticResource DiskPrimary}" Margin="0,0,8,7"/>
+         <Button Content="{DynamicResource Revert}" Click="RevertLayout_Click" />
+        </WrapPanel>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+    </Border>
+
+
+     <StackPanel Grid.Column="2">
+      <Border Style="{StaticResource ControlCard}" Padding="17,16" Margin="0,0,0,13">
+       <StackPanel>
+        <TextBlock Text="{DynamicResource Display}" Style="{StaticResource H2}" Margin="0,0,0,12"/>
+       <ComboBox x:Name="DisplayPicker" Style="{StaticResource DarkCombo}" MinHeight="34" SelectionChanged="DisplayPicker_SelectionChanged"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+       <TextBlock x:Name="DisplaySummary" Style="{StaticResource Body}" Margin="0,5,0,8" Visibility="Collapsed"/>
+       <DockPanel Margin="0,10,0,0">
+        <Button x:Name="MakePrimaryButton" Content="{DynamicResource MakePrimary}" Click="MakePrimary_Click"
+                DockPanel.Dock="Right" Padding="9,6" Margin="8,0,0,0" VerticalAlignment="Center"
+                Foreground="{StaticResource AccentBrush}"/>
+        <StackPanel>
+         <TextBlock x:Name="OrientationLabel" FontWeight="SemiBold" TextWrapping="Wrap"/>
+         <TextBlock x:Name="ResolutionLabel" Foreground="{StaticResource MutedUi}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        </StackPanel>
+       </DockPanel>
+<UniformGrid x:Name="OrientationButtons" Columns="4" Margin="0,12,0,0"><Button Tag="0" Content="0°" Margin="0,0,6,6" Click="ApplyOrientation_Click"/><Button Tag="1" Content="90°" Margin="0,0,6,6" Click="ApplyOrientation_Click"/><Button Tag="2" Content="180°" Margin="0,0,6,6" Click="ApplyOrientation_Click"/><Button Tag="3" Content="270°" Margin="0,0,6,6" Click="ApplyOrientation_Click"/></UniformGrid>
+<WrapPanel Margin="0,10,0,0"><Button Content="{DynamicResource Rotate}" Click="ToggleOrientation_Click" x:Name="QuickRotate" Foreground="{StaticResource AccentBrush}" Margin="0,0,8,7"/><Button Content="{DynamicResource Undo}" Click="Undo_Click" x:Name="UndoButton" IsEnabled="False"/><Button Content="{DynamicResource Capture}" Click="GoToSaveWorkspace_Click" x:Name="CaptureButton"/></WrapPanel>
+
+        <TextBlock x:Name="StatusText" Style="{StaticResource Body}"/>
+       </StackPanel>
+      </Border>
+      <Border Style="{StaticResource ControlCard}" Padding="17,16">
+       <StackPanel>
+        <TextBlock Text="{DynamicResource Coordinates}" Style="{StaticResource H2}" Margin="0,0,0,12"/>
+       <WrapPanel VerticalAlignment="Center">
+        <TextBlock Text="X" VerticalAlignment="Center" Margin="0,0,6,7"/>
+        <TextBox x:Name="XPosition" AutomationProperties.Name="X" MaxLength="8" Width="66" Padding="7,9" Style="{StaticResource DarkTextBox}" Margin="0,0,9,7"/>
+        <TextBlock Text="Y" VerticalAlignment="Center" Margin="0,0,6,7"/>
+        <TextBox x:Name="YPosition" AutomationProperties.Name="Y" MaxLength="8" Width="66" Padding="7,9" Style="{StaticResource DarkTextBox}" Margin="0,0,9,7"/>
+        <Button Content="{DynamicResource SetPosition}" Click="SetCoordinates_Click" x:Name="CoordinateButton"/>
+       </WrapPanel>
+       <TextBlock Text="{DynamicResource Relative}" Style="{StaticResource Body}" Margin="0,7,0,7"/>
+       <WrapPanel x:Name="PlacementButtons">
+        <Button Content="{DynamicResource Left}" Click="PlaceScreen_Click" Tag="left"/>
+        <Button Content="{DynamicResource Right}" Click="PlaceScreen_Click" Tag="right"/>
+        <Button Content="{DynamicResource Above}" Click="PlaceScreen_Click" Tag="up"/>
+        <Button Content="{DynamicResource Below}" Click="PlaceScreen_Click" Tag="down"/>
+        <Button Content="{DynamicResource LeftCenter}" Click="PlaceScreen_Click" Tag="leftCenter"/>
+        <Button Content="{DynamicResource RightCenter}" Click="PlaceScreen_Click" Tag="rightCenter"/>
+       </WrapPanel>
+       <TextBlock Text="{DynamicResource ScreenMode}" Style="{StaticResource Body}" Margin="0,7,0,5"/>
+       <ComboBox x:Name="ModePicker" Style="{StaticResource DarkCombo}" MinHeight="34" SelectionChanged="ModePicker_SelectionChanged">
+        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+       </ComboBox>
+
+       </StackPanel>
+      </Border>
+     </StackPanel>
+    </Grid>
+   </StackPanel>
+  </ScrollViewer>
+
+  <ScrollViewer x:Name="AudioPage" Grid.Column="1" Margin="34,27,26,20" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+   <StackPanel Margin="0,0,8,0" MaxWidth="1440">
+    <HeaderedContentControl Header="{DynamicResource SoundPageTitle}" Tag="{DynamicResource AudioPageHint}" Style="{StaticResource PageHeader}">
+     <Button Content="{DynamicResource MixerTitle}" Click="OpenMixer_Click" Margin="8,0,0,0"/>
+    </HeaderedContentControl>
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="1.06*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Border Style="{StaticResource ControlCard}" VerticalAlignment="Top">
+      <StackPanel>
+       <TextBlock x:Name="AudioStateLabel" Style="{StaticResource H2}"/>
+       <TextBlock x:Name="VolumePercent" FontSize="58" FontWeight="Light" Foreground="{StaticResource AccentBrush}" Margin="0,6,0,2"/>
+       <Slider x:Name="VolumeSlider" Style="{StaticResource PremiumSlider}" Minimum="0" Maximum="100"
+               SmallChange="1" LargeChange="1" TickFrequency="1" IsSnapToTickEnabled="True"
+               AutomationProperties.Name="{DynamicResource Sound}" Margin="0,8,0,13" ValueChanged="VolumeSlider_ValueChanged"
+               PreviewMouseLeftButtonDown="VolumeSlider_PreviewMouseLeftButtonDown"
+               PreviewMouseLeftButtonUp="VolumeSlider_PreviewMouseLeftButtonUp" LostMouseCapture="VolumeSlider_LostMouseCapture"/>
+       <WrapPanel x:Name="AudioStepControls">
+        <Button Content="−1" AutomationProperties.Name="{DynamicResource Quieter}" Click="VolumeDown_Click"/>
+        <Button Content="+1" AutomationProperties.Name="{DynamicResource Louder}" Click="VolumeUp_Click"/>
+        <Button x:Name="MuteButton" Click="Mute_Click" Foreground="{StaticResource AccentBrush}"/>
+       </WrapPanel>
+       <UniformGrid Columns="3" Margin="0,7,0,0">
+        <Button Content="25%" Tag="25" Click="VolumePreset_Click"/>
+        <Button Content="50%" Tag="50" Click="VolumePreset_Click"/>
+        <Button Content="75%" Tag="75" Click="VolumePreset_Click" Margin="0,0,0,7"/>
+       </UniformGrid>
+       <ItemsControl x:Name="VolumeHotkeySummary" ItemTemplate="{StaticResource ShortcutRow}" Margin="0,10,0,0"/>
+      </StackPanel>
+     </Border>
+     <Border Grid.Column="2" Style="{StaticResource ControlCard}" VerticalAlignment="Top">
+      <StackPanel>
+       <TextBlock Text="{DynamicResource AudioScenes}" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+       <TextBlock Text="{DynamicResource SceneHint}" Style="{StaticResource Body}"/>
+       <TextBlock Text="{DynamicResource ProfileName}" Margin="0,14,0,5"/>
+       <DockPanel Margin="0,0,0,16">
+        <Button Content="{DynamicResource Save}" Click="SaveAudioScene_Click" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+        <TextBox x:Name="AudioSceneName" Style="{StaticResource DarkTextBox}" MaxLength="48" VerticalContentAlignment="Center"/>
+       </DockPanel>
+       <ComboBox x:Name="AudioScenePicker" Style="{StaticResource DarkCombo}" MinHeight="35" SelectionChanged="AudioSceneSelection_Changed">
+        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+       </ComboBox>
+       <WrapPanel Margin="0,12,0,0">
+        <Button x:Name="AudioSceneApply" Content="{DynamicResource Apply}" Click="ApplyAudioScene_Click"
+                Style="{StaticResource DiskPrimary}" Margin="0,0,8,7"/>
+        <Button x:Name="AudioSceneDelete" Content="{DynamicResource Delete}" Click="DeleteAudioScene_Click"/>
+       </WrapPanel>
+      </StackPanel>
+     </Border>
+    </Grid>
+    <WrapPanel Margin="0,14,0,0">
+     <Button x:Name="AudioUndoButton" Content="{DynamicResource AudioUndo}" Click="UndoAudio_Click"/>
+     <Button Content="{DynamicResource WindowsSound}" Click="OpenSoundSettings_Click"/>
+    </WrapPanel>
+    <TextBlock x:Name="AudioMessage" Style="{StaticResource Body}" Margin="0,4,0,0"/>
+    <Border Style="{StaticResource ControlCard}" Margin="0,15,0,0">
+     <StackPanel>
+      <DockPanel>
+       <WrapPanel DockPanel.Dock="Right" Margin="10,0,0,0">
+        <Button Content="{DynamicResource Refresh}" Click="AppMixerRefresh_Click"/>
+        <Button Content="{DynamicResource MixerOpenWindows}" Click="WindowsMixer_Click"/>
+       </WrapPanel>
+       <StackPanel>
+        <TextBlock x:Name="AppMixerHeading" Text="{DynamicResource MixerTitle}" Style="{StaticResource H2}"/>
+        <TextBlock Text="{DynamicResource MixerHint}" Style="{StaticResource Body}" Margin="0,4,0,0"/>
+       </StackPanel>
+      </DockPanel>
+      <TextBlock x:Name="AppMixerEmpty" Text="{DynamicResource MixerNoApps}" Style="{StaticResource Body}" Margin="0,12,0,0"/>
+      <ItemsControl x:Name="AppMixerRows" Margin="0,9,0,0">
+       <ItemsControl.ItemTemplate>
+        <DataTemplate>
+         <Border Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,3">
+          <Grid>
+           <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="50"/><ColumnDefinition MinWidth="100" Width="Auto"/></Grid.ColumnDefinitions>
+           <TextBlock Text="{Binding Name}" VerticalAlignment="Center" ToolTip="{Binding Name}" Margin="0,0,9,0"/>
+           <Slider Grid.Column="1" x:Name="AppLevel" Value="{Binding Percent, Mode=OneWay}" Minimum="0" Maximum="100"
+                   SmallChange="1" LargeChange="5" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True"
+                   AutomationProperties.Name="{Binding Name}" PreviewMouseLeftButtonUp="MixerLevel_MouseUp" KeyUp="MixerLevel_KeyUp"
+                   Style="{StaticResource PremiumSlider}" VerticalAlignment="Center"/>
+           <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=AppLevel, StringFormat={}{0:0}%}"
+                      Margin="8,0" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+           <Button Grid.Column="3" Click="MixerMute_Click" Margin="3,0,0,0" Padding="8,5">
+            <Button.Style>
+             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+              <Setter Property="Content" Value="{DynamicResource Mute}"/>
+              <Style.Triggers><DataTrigger Binding="{Binding Muted}" Value="True">
+               <Setter Property="Content" Value="{DynamicResource Unmute}"/>
+               <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+              </DataTrigger></Style.Triggers>
+             </Style>
+            </Button.Style>
+           </Button>
+          </Grid>
+         </Border>
+        </DataTemplate>
+       </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock x:Name="AppMixerStatus" Style="{StaticResource Body}"/>
+     </StackPanel>
+    </Border>
+   </StackPanel>
+  </ScrollViewer>
+  <DockPanel x:Name="SnapPage" Grid.Column="1" Margin="34,27,26,20" Visibility="Collapsed">
+   <StackPanel DockPanel.Dock="Top" Margin="0,0,17,0" MaxWidth="1440">
+    <HeaderedContentControl Header="Enigma Snap" Tag="{DynamicResource SnapPageHint}" Style="{StaticResource PageHeader}"/>
+    <WrapPanel Style="{StaticResource SectionLinks}"><Button Content="{DynamicResource SnapCapture}" Tag="{Binding ElementName=SnapCaptureHeading}" Style="{StaticResource SectionLink}" Click="JumpToSection_Click"/><Button Content="{DynamicResource SnapHistory}" Tag="{Binding ElementName=SnapHistoryHeading}" Style="{StaticResource SectionLink}" Click="JumpToSection_Click"/><Button Content="{DynamicResource Shortcuts}" Tag="{Binding ElementName=SnapKeysHeading}" Style="{StaticResource SectionLink}" Click="JumpToSection_Click"/></WrapPanel>
+   </StackPanel>
+   <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="0,0,8,0" MaxWidth="1440">
+    <Border Style="{StaticResource ControlCard}" ><StackPanel><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+ <StackPanel><TextBlock x:Name="SnapCaptureHeading" Text="{DynamicResource SnapCapture}" Style="{StaticResource H2}" Margin="0,0,0,9"/><TextBlock Text="{DynamicResource CaptureModeLabel}" Style="{StaticResource Body}" Margin="0,0,0,5"/><ComboBox x:Name="SnapMode" AutomationProperties.Name="{DynamicResource CaptureModeLabel}" Style="{StaticResource DarkCombo}" MinHeight="35" SelectionChanged="SnapMode_Changed"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/></DataTemplate></ComboBox.ItemTemplate></ComboBox><TextBlock Text="{DynamicResource CaptureTargetLabel}" Style="{StaticResource Body}" Margin="0,8,0,5" Visibility="{Binding Visibility, ElementName=SnapTarget}"/><ComboBox x:Name="SnapTarget" AutomationProperties.Name="{DynamicResource CaptureTargetLabel}" Style="{StaticResource DarkCombo}" MinHeight="35" ><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+ <WrapPanel Margin="0,8,0,0"><Button Click="SnapClipboard_Click" Style="{StaticResource DiskPrimary}" AutomationProperties.Name="{DynamicResource QuickCapture}" Margin="0,0,8,7">
+  <StackPanel Orientation="Horizontal">
+   <TextBlock Text="{DynamicResource QuickCapture}" VerticalAlignment="Center"/>
+   <Border x:Name="QuickCaptureKeyBadge" Visibility="Collapsed" Background="#261C1300" CornerRadius="4" Padding="5,2" Margin="8,0,0,0">
+    <TextBlock x:Name="QuickCaptureShortcut" FontSize="10" VerticalAlignment="Center"/>
+   </Border>
+  </StackPanel>
+ </Button><Button Content="{DynamicResource SnapPicture}" Click="SnapPicture_Click"/><Button Content="{DynamicResource CapturePin}" Click="CapturePin_Click"/><Button Content="{DynamicResource ScreenOcr}" Click="ScreenOcr_Click"/><Button Content="{DynamicResource SnapRepeat}" Click="SnapRepeat_Click" /><Button Content="{DynamicResource RefreshTargetsLabel}" Click="RefreshTargets_Click" /><Button Content="{DynamicResource SnapFolder}" Click="SnapFolder_Click" /></WrapPanel><TextBlock Text="{DynamicResource QuickCaptureHint}" Style="{StaticResource Body}" Margin="0,3,0,0"/>
+ <DockPanel Margin="0,9,0,0">
+  <TextBlock Text="{DynamicResource OcrLanguage}" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="0,0,9,0"/>
+  <ComboBox x:Name="OcrLanguagePicker" DisplayMemberPath="Label" Style="{StaticResource DarkCombo}"
+            AutomationProperties.Name="{DynamicResource OcrLanguage}" SelectionChanged="OcrLanguage_Changed"/>
+ </DockPanel>
+
+ </StackPanel>
+ <StackPanel Grid.Column="2"><TextBlock Text="{DynamicResource SnapVideo}" Style="{StaticResource H2}" Margin="0,0,0,9"/><TextBlock x:Name="SnapRecorderState" Style="{StaticResource Body}" Margin="0,8,0,0"/>
+ <WrapPanel Margin="0,8,0,0"><Button Content="{DynamicResource SnapRecord}" Click="SnapRecord_Click" x:Name="SnapRecord"/><Button Content="{DynamicResource SnapBuffer}" Click="SnapBuffer_Click" x:Name="SnapBuffer"/><Button Content="{DynamicResource SnapSaveReplay}" Click="SnapSaveReplay_Click" x:Name="SnapSaveReplay"/><Button Content="{DynamicResource SnapMarker}" Click="SnapAddMarker_Click" x:Name="SnapAddMarker"/></WrapPanel>
+ <Button Content="{DynamicResource OpenRecorderLabel}" Click="OpenRecorder_Click" HorizontalAlignment="Left" Margin="0,8,0,0"/></StackPanel>
+</Grid>
+
+</StackPanel></Border>
+<Grid Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width=".85*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1.15*"/></Grid.ColumnDefinitions><Border Style="{StaticResource ControlCard}" VerticalAlignment="Top"><StackPanel><TextBlock x:Name="SnapHistoryHeading" Text="{DynamicResource SnapHistory}" Style="{StaticResource H2}" Margin="0,0,0,9"/><TextBlock Text="{DynamicResource FilterHistory}" Style="{StaticResource Body}" Margin="0,0,0,5"/><TextBox x:Name="SnapSearch" Style="{StaticResource DarkTextBox}" MinHeight="34" TextChanged="SnapSearch_Changed" AutomationProperties.Name="{DynamicResource FilterHistory}"/><Grid Margin="0,8,0,0"><ListBox x:Name="SnapList" SelectionChanged="SnapSelection_Changed" Height="218" Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}" BorderBrush="{StaticResource LineBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+ <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="8,5"><TextBlock Text="{Binding Caption}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/><TextBlock Text="{Binding Summary}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+</ListBox><TextBlock x:Name="SnapHistoryEmpty" Style="{StaticResource EmptyPreview}" Visibility="Collapsed"/></Grid><TextBlock x:Name="SnapMessage" Style="{StaticResource Body}" Margin="0,8,0,0"/></StackPanel></Border><Border Style="{StaticResource ControlCard}" Grid.Column="2" VerticalAlignment="Top"><StackPanel><TextBlock Text="{DynamicResource SnapEdit}" Style="{StaticResource H2}" Margin="0,0,0,9"/><Border Background="{StaticResource BgBrush}" CornerRadius="8" ClipToBounds="True">
+ <Grid><TextBlock x:Name="SnapPreviewEmpty" Text="{DynamicResource SnapEmptyPreview}" Style="{StaticResource EmptyPreview}" MinHeight="52"/><local:SnapCanvas x:Name="SnapEditor" Height="205" Visibility="Collapsed"/>
+ <MediaElement x:Name="SnapPlayer" Height="205" LoadedBehavior="Manual" UnloadedBehavior="Stop" Stretch="Uniform" Visibility="Collapsed"/></Grid>
+ </Border>
+ <StackPanel x:Name="SnapImageTools" Visibility="Collapsed" Margin="0,8,0,0"><ComboBox x:Name="SnapTool" Style="{StaticResource DarkCombo}" MinHeight="35" SelectionChanged="SnapTool_Changed"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/></DataTemplate></ComboBox.ItemTemplate></ComboBox><WrapPanel Margin="0,8,0,0"><Button Content="{DynamicResource ClipCopy}" Click="SnapCopy_Click" /><Button Content="{DynamicResource SnapUndoEdit}" Click="SnapUndo_Click" /><Button Content="{DynamicResource PinSnapshot}" Click="PinSnapshot_Click"/><Button Content="{DynamicResource SnapSaveEdits}" Click="SnapSaveEdits_Click" /><Button Content="{DynamicResource SnapOcr}" Click="SnapReadText_Click" x:Name="SnapReadText"/></WrapPanel></StackPanel>
+ <StackPanel x:Name="SnapVideoTools" Visibility="Collapsed" Margin="0,8,0,0"><WrapPanel Margin="0,8,0,0"><Button Content="{DynamicResource SnapPlay}" Click="SnapPlay_Click" /><Button Content="{DynamicResource SnapPause}" Click="SnapPause_Click" /><Button Content="{DynamicResource SnapSeek}" Click="SnapMarkerSeek_Click" /></WrapPanel><ComboBox x:Name="SnapMarkerList" Style="{StaticResource DarkCombo}" MinHeight="35" ><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+  <TextBlock Text="{DynamicResource SnapTrimHint}" Style="{StaticResource Body}" Margin="0,8,0,5"/>
+  <StackPanel Orientation="Horizontal"><TextBox x:Name="TrimFrom" Style="{StaticResource DarkTextBox}" MinHeight="34" Width="62" Margin="0,0,8,0" MaxLength="12"/><TextBox x:Name="TrimTo" Style="{StaticResource DarkTextBox}" MinHeight="34" Width="62" Margin="0,0,8,0" MaxLength="12"/><Button Content="{DynamicResource SnapTrim}" Click="SnapTrim_Click" Margin="0"/></StackPanel>
+ </StackPanel>
+ <WrapPanel x:Name="SnapFileActions" Margin="0,8,0,0" Visibility="Collapsed"><Button Content="{DynamicResource SnapExport}" Click="SnapExport_Click" x:Name="SnapExport" IsEnabled="False"/><Button Content="{DynamicResource SnapReport}" Click="SnapReport_Click" x:Name="SnapReport" IsEnabled="False"/><Button Content="{DynamicResource SnapOpenFile}" Click="SnapOpenFile_Click" x:Name="SnapOpenFile" IsEnabled="False"/><Button Content="{DynamicResource SnapCopyPath}" Click="SnapCopyPath_Click" x:Name="SnapCopyPath" IsEnabled="False"/><Button Content="{DynamicResource Delete}" Click="SnapDelete_Click" x:Name="SnapDelete" Style="{StaticResource Danger}" IsEnabled="False"/></WrapPanel></StackPanel></Border></Grid>
+ <Border Style="{StaticResource ControlCard}" Margin="0,14,0,0">
+  <StackPanel>
+   <TextBlock x:Name="SnapKeysHeading" Text="{DynamicResource Shortcuts}" Style="{StaticResource H2}" Margin="0,0,0,4"/>
+   <ItemsControl x:Name="SnapShortcutSummary" ItemTemplate="{StaticResource ShortcutRow}">
+    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+    <ItemsControl.ItemContainerStyle><Style TargetType="ContentPresenter"><Setter Property="Margin" Value="0,0,7,0"/></Style></ItemsControl.ItemContainerStyle>
+   </ItemsControl>
+  </StackPanel>
+ </Border>
+   </StackPanel>
+   </ScrollViewer>
+  </DockPanel>
+  <DockPanel x:Name="RecorderPage" Grid.Column="1" Margin="34,27,26,20" Visibility="Collapsed">
+   <StackPanel DockPanel.Dock="Top" Margin="0,0,17,0" MaxWidth="1440">
+    <HeaderedContentControl Header="{DynamicResource RecorderTitle}" Tag="{DynamicResource RecorderHint}" Style="{StaticResource PageHeader}">
+     <Button Content="{DynamicResource SnapHistory}" Click="OpenCaptureHistory_Click" Margin="8,0,0,0"/>
+    </HeaderedContentControl>
+    <WrapPanel Style="{StaticResource SectionLinks}"><Button Content="{DynamicResource CaptureModeLabel}" Tag="{Binding ElementName=RecordSourceHeading}" Style="{StaticResource SectionLink}" Click="JumpToSection_Click"/><Button Content="{DynamicResource RecordVideoSettings}" Tag="{Binding ElementName=RecordVideoHeading}" Style="{StaticResource SectionLink}" Click="JumpToSection_Click"/><Button Content="{DynamicResource SnapInputs}" Tag="{Binding ElementName=RecordAudioHeading}" Style="{StaticResource SectionLink}" Click="JumpToSection_Click"/></WrapPanel>
+   </StackPanel>
+   <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="0,0,8,0" MaxWidth="1440">
+    <Border Style="{StaticResource ControlCard}">
+     <StackPanel>
+      <TextBlock x:Name="RecordState" Style="{StaticResource H2}" Foreground="{StaticResource AccentBrush}"/>
+      <WrapPanel Margin="0,10,0,0">
+       <Button x:Name="RecordStart" Content="{DynamicResource SnapRecord}" Click="SnapRecord_Click" Style="{StaticResource DiskPrimary}" Margin="0,0,8,7"/>
+       <Button x:Name="RecordReplay" Content="{DynamicResource SnapBuffer}" Click="SnapBuffer_Click"/>
+       <Button x:Name="RecordSaveReplay" Click="SnapSaveReplay_Click"/>
+       <Button x:Name="RecordMarker" Content="{DynamicResource SnapMarker}" Click="SnapAddMarker_Click"/>
+       <Button Content="{DynamicResource SnapFolder}" Click="SnapFolder_Click"/>
+      </WrapPanel>
+      <TextBlock x:Name="RecordMessage" Style="{StaticResource Body}" Margin="0,4,0,0"/>
+     </StackPanel>
+    </Border>
+    <Grid x:Name="RecordSettings" Margin="0,14,0,0">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <StackPanel>
+      <Border Style="{StaticResource ControlCard}">
+       <StackPanel>
+        <TextBlock x:Name="RecordSourceHeading" Text="{DynamicResource CaptureModeLabel}" Style="{StaticResource H2}"/>
+        <ComboBox x:Name="RecordSource" Style="{StaticResource DarkCombo}" DisplayMemberPath="Label" Margin="0,9,0,0" SelectionChanged="RecordingChoice_Changed" AutomationProperties.Name="{DynamicResource CaptureModeLabel}"/>
+        <TextBlock Text="{DynamicResource CaptureTargetLabel}" Style="{StaticResource Body}" Margin="0,8,0,5" Visibility="{Binding Visibility, ElementName=RecordTarget}"/>
+        <ComboBox x:Name="RecordTarget" Style="{StaticResource DarkCombo}" DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource CaptureTargetLabel}"/>
+        <WrapPanel Margin="0,8,0,0"><Button Content="{DynamicResource RefreshTargetsLabel}" Click="RefreshRecordTargets_Click"/></WrapPanel>
+        <CheckBox x:Name="RecordCursor" Content="{DynamicResource RecordCursor}" Style="{StaticResource GoldCheckBox}" Margin="0,6,0,0" Checked="RecordingCursor_Changed" Unchecked="RecordingCursor_Changed"/>
+        <TextBlock Text="{DynamicResource RecordBufferLength}" Style="{StaticResource Body}" Margin="0,9,0,5"/>
+       <ComboBox x:Name="RecordDuration" Style="{StaticResource DarkCombo}" DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource RecordBufferLength}" SelectionChanged="RecordingChoice_Changed"/>
+       </StackPanel>
+      </Border>
+      <Border Style="{StaticResource ControlCard}" Margin="0,14,0,0">
+       <StackPanel><TextBlock x:Name="RecordAudioHeading" Text="{DynamicResource SnapInputs}" Style="{StaticResource H2}"/>
+  <StackPanel><TextBlock Text="{DynamicResource SnapMic}" Style="{StaticResource Body}" Margin="0,8,0,5"/><ComboBox x:Name="SnapMicrophone" SelectionChanged="RecordingAudio_Changed" Style="{StaticResource DarkCombo}" MinHeight="35" ><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/></DataTemplate></ComboBox.ItemTemplate></ComboBox><TextBlock Text="{DynamicResource SnapSystem}" Style="{StaticResource Body}" Margin="0,8,0,5"/><ComboBox x:Name="SnapSystemAudio" SelectionChanged="RecordingAudio_Changed" Style="{StaticResource DarkCombo}" MinHeight="35" ><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+  <Button Content="{DynamicResource RefreshAudioLabel}" Click="SnapRefreshAudio_Click" x:Name="RefreshAudioInputs" HorizontalAlignment="Left" Margin="0,8,0,0"/><TextBlock Text="{DynamicResource SnapSystemHint}" Style="{StaticResource Body}" Margin="0,8,0,5"/></StackPanel>
+
+       </StackPanel>
+      </Border>
+     </StackPanel>
+     <Border Grid.Column="2" Style="{StaticResource ControlCard}" VerticalAlignment="Top">
+      <StackPanel>
+       <TextBlock x:Name="RecordVideoHeading" Text="{DynamicResource RecordVideoSettings}" Style="{StaticResource H2}"/>
+       <TextBlock Text="{DynamicResource RecordResolution}" Style="{StaticResource Body}" Margin="0,9,0,5"/>
+       <ComboBox x:Name="RecordResolution" Style="{StaticResource DarkCombo}" DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource RecordResolution}" SelectionChanged="RecordingChoice_Changed"/>
+       <TextBlock Text="{DynamicResource RecordFps}" Style="{StaticResource Body}" Margin="0,9,0,5"/>
+       <ComboBox x:Name="RecordFps" Style="{StaticResource DarkCombo}" DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource RecordFps}" SelectionChanged="RecordingChoice_Changed"/>
+       <TextBlock Text="{DynamicResource RecordQuality}" Style="{StaticResource Body}" Margin="0,9,0,5"/>
+       <ComboBox x:Name="RecordQuality" Style="{StaticResource DarkCombo}" DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource RecordQuality}" SelectionChanged="RecordingChoice_Changed"/>
+       <TextBlock Text="{DynamicResource RecordSpeed}" Style="{StaticResource Body}" Margin="0,9,0,5"/>
+       <ComboBox x:Name="RecordSpeed" Style="{StaticResource DarkCombo}" DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource RecordSpeed}" SelectionChanged="RecordingChoice_Changed"/>
+       <TextBlock Text="{DynamicResource RecordFormat}" Style="{StaticResource Body}" Margin="0,11,0,0"/>
+      </StackPanel>
+     </Border>
+    </Grid>
+   </StackPanel>
+   </ScrollViewer>
+  </DockPanel>
+  <DockPanel x:Name="ClipPage" Grid.Column="1" Margin="34,27,26,20" Visibility="Collapsed">
+   <StackPanel DockPanel.Dock="Top" Margin="0,0,17,0" MaxWidth="1440">
+    <HeaderedContentControl Header="Enigma Clip" Tag="{DynamicResource ClipPageHint}" Style="{StaticResource PageHeader}"/>
+    <WrapPanel Style="{StaticResource SectionLinks}"><Button Content="{DynamicResource ClipHistory}" Tag="{Binding ElementName=ClipHistoryHeading}" Style="{StaticResource SectionLink}" Click="JumpToSection_Click"/><Button Content="{DynamicResource ClipShelves}" Tag="{Binding ElementName=ClipShelvesHeading}" Style="{StaticResource SectionLink}" Click="JumpToSection_Click"/><Button Content="{DynamicResource QueueNav}" Tag="{Binding ElementName=ClipQueueCount}" Style="{StaticResource SectionLink}" Click="JumpToSection_Click"/><Button Content="{DynamicResource ClipPrivacyTitle}" Tag="{Binding ElementName=ClipPrivacyHeading}" Style="{StaticResource SectionLink}" Click="JumpToSection_Click"/></WrapPanel>
+   </StackPanel>
+   <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="0,0,8,0" MaxWidth="1440">
+    <Border Style="{StaticResource ControlCard}" ><StackPanel><DockPanel>
+ <Button Content="{DynamicResource ClipQuick}" Click="ShowQuickClip_Click" DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource DiskPrimary}" Margin="8,0,0,0"/>
+ <StackPanel><CheckBox x:Name="ClipRecording" Content="{DynamicResource ClipRecording}" Style="{StaticResource GoldCheckBox}" Margin="0,8,0,0" Checked="ClipOptions_Changed" Unchecked="ClipOptions_Changed"/><TextBlock Text="{DynamicResource ClipPrivacy}" Style="{StaticResource Body}" Margin="0,8,0,5"/><TextBlock Text="{DynamicResource ClipUseNote}" Style="{StaticResource Body}"/></StackPanel></DockPanel>
+ <ItemsControl x:Name="ClipShortcutSummary" ItemTemplate="{StaticResource ShortcutRow}" Margin="0,9,0,0"/></StackPanel></Border>
+<Grid Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width=".85*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1.15*"/></Grid.ColumnDefinitions><Border Style="{StaticResource ControlCard}" VerticalAlignment="Top"><StackPanel><TextBlock x:Name="ClipHistoryHeading" Text="{DynamicResource ClipHistory}" Style="{StaticResource H2}" Margin="0,0,0,9"/><TextBlock Text="{DynamicResource FilterHistory}" Style="{StaticResource Body}" Margin="0,0,0,5"/><TextBox x:Name="ClipSearch" Style="{StaticResource DarkTextBox}" MinHeight="34" TextChanged="ClipSearch_Changed" AutomationProperties.Name="{DynamicResource FilterHistory}"/>
+     <TextBlock Text="{DynamicResource ClipShelfFilter}" Style="{StaticResource Body}" Margin="0,8,0,5"/>
+    <ComboBox x:Name="ClipShelfPicker" DisplayMemberPath="Label" Style="{StaticResource DarkCombo}" SelectionChanged="ClipShelf_Changed"/>
+ <CheckBox x:Name="ClipOnlyPinned" Content="{DynamicResource ClipPinnedOnly}" Style="{StaticResource GoldCheckBox}" Margin="0,8,0,0" Checked="ClipSearch_Changed" Unchecked="ClipSearch_Changed"/><Grid Margin="0,8,0,0"><ListBox x:Name="ClipList" SelectionChanged="ClipSelection_Changed" Height="218" Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}" BorderBrush="{StaticResource LineBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+ <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="8,5"><TextBlock Text="{Binding Caption}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/><TextBlock Text="{Binding Summary}" Foreground="{StaticResource MutedBrush}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+</ListBox><TextBlock x:Name="ClipHistoryEmpty" Style="{StaticResource EmptyPreview}" Visibility="Collapsed"/></Grid>
+    <WrapPanel Margin="0,8,0,0">
+     <Button x:Name="ClipShelfQueue" Content="{DynamicResource ClipQueueAdd}" Click="QueueShelf_Click" IsEnabled="False"/>
+     <Button x:Name="ClipShelfDelete" Content="{DynamicResource ClipShelfDelete}" Click="DeleteShelf_Click" IsEnabled="False" Style="{StaticResource Danger}"/>
+    </WrapPanel><TextBlock x:Name="ClipMessage" Style="{StaticResource Body}" Margin="0,8,0,0"/></StackPanel></Border><Border Style="{StaticResource ControlCard}" Grid.Column="2" VerticalAlignment="Top"><StackPanel><TextBlock Text="{DynamicResource ClipSelection}" Style="{StaticResource H2}" Margin="0,0,0,9"/><TextBlock x:Name="ClipPreviewEmpty" Text="{DynamicResource ClipEmptyPreview}" Style="{StaticResource EmptyPreview}"/><StackPanel x:Name="ClipEntryActions" Visibility="Collapsed" IsEnabled="False">
+ <Image x:Name="ClipPreviewImage" MaxHeight="142" Stretch="Uniform" Visibility="Collapsed" Margin="0,0,0,8"/>
+ <TextBox x:Name="ClipPreviewText" IsReadOnly="True" AcceptsReturn="True" MaxHeight="100" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Style="{StaticResource DarkTextBox}"/>
+ <WrapPanel Margin="0,8,0,0"><Button Content="{DynamicResource ClipCopy}" Click="CopyClip_Click" /><Button Content="{DynamicResource ClipPlain}" Click="CopyPlainClip_Click" /><Button Content="{DynamicResource ClipPin}" Click="PinClip_Click" x:Name="ClipPin"/><Button Content="{DynamicResource ClipQueueAdd}" Click="QueueClip_Click" /><Button Content="{DynamicResource Delete}" Click="RemoveClip_Click" Style="{StaticResource Danger}" /></WrapPanel>
+ <WrapPanel Margin="0,8,0,0"><Button Content="{DynamicResource SnapOcr}" Click="ClipOcr_Click" x:Name="ClipOcr"/><Button Content="{DynamicResource ClipOpenOriginal}" Click="OpenClipCapture_Click" x:Name="ClipOpenCapture"/><Button Content="{DynamicResource ClipOpenLink}" Click="OpenClipLink_Click" x:Name="ClipOpenLink"/></WrapPanel>
+ <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Margin="0,10,0,3"/>
+    <TextBlock Text="{DynamicResource ClipShelfTarget}" Style="{StaticResource Body}" Margin="0,8,0,5"/>
+    <ComboBox x:Name="ClipShelfTarget" DisplayMemberPath="Name" Style="{StaticResource DarkCombo}" SelectionChanged="ClipShelfTarget_Changed"/>
+
+    <WrapPanel Margin="0,8,0,0">
+    <Button x:Name="ClipShelfAdd" Content="{DynamicResource ClipShelfAdd}" Click="AddToShelf_Click" IsEnabled="False"/>
+     <Button x:Name="ClipShelfRemove" Content="{DynamicResource ClipShelfRemove}" Click="RemoveFromShelf_Click" IsEnabled="False"/>
+    </WrapPanel>
+ <TextBlock Text="{DynamicResource ClipItemName}" Style="{StaticResource Body}" Margin="0,8,0,5"/><TextBox x:Name="ClipTitle" Style="{StaticResource DarkTextBox}" MinHeight="34" MaxLength="80"/>
+ <CheckBox x:Name="ClipTemplate" Content="{DynamicResource ClipTemplate}" Style="{StaticResource GoldCheckBox}" Margin="0,8,0,0" /><Button Content="{DynamicResource Save}" Click="RenameClip_Click" HorizontalAlignment="Left" Margin="0,8,0,0"/></StackPanel></StackPanel></Border></Grid>
+<Border Style="{StaticResource ControlCard}" Margin="0,14,0,0">
+ <StackPanel>
+  <TextBlock x:Name="ClipShelvesHeading" Text="{DynamicResource ClipShelves}" Style="{StaticResource H2}"/>
+  <TextBlock Text="{DynamicResource ClipShelfHint}" Style="{StaticResource Body}" Margin="0,4,0,9"/>
+  <StackPanel>
+    <TextBlock Text="{DynamicResource ClipShelfName}" Style="{StaticResource Body}" Margin="0,0,0,5"/>
+    <DockPanel>
+     <Button DockPanel.Dock="Right" Content="{DynamicResource ClipShelfCreate}" Click="CreateShelf_Click" Margin="7,0,0,0"/>
+     <TextBox x:Name="ClipShelfName" Style="{StaticResource DarkTextBox}" MaxLength="48" MinHeight="36" AutomationProperties.Name="{DynamicResource ClipShelfName}"/>
+    </DockPanel>
+
+  </StackPanel>
+ </StackPanel>
+</Border>
+<Border Style="{StaticResource ControlCard}" Margin="0,14,0,0"><StackPanel><TextBlock x:Name="ClipQueueCount" Style="{StaticResource H2}"/><ItemsControl x:Name="ClipQueueList" Margin="0,5,0,0" MaxHeight="90" ClipToBounds="True"/>
+ <WrapPanel Margin="0,8,0,0"><Button Content="{DynamicResource ClipQueueClear}" Click="ClearQueue_Click" /></WrapPanel></StackPanel></Border>
+<Border Style="{StaticResource ControlCard}" Margin="0,14,0,0"><StackPanel><TextBlock x:Name="ClipPrivacyHeading" Text="{DynamicResource ClipPrivacyTitle}" Style="{StaticResource H2}" Margin="0,0,0,9"/><TextBlock Text="{DynamicResource ClipExcluded}" Style="{StaticResource Body}" Margin="0,8,0,5"/><TextBox x:Name="ClipExcluded" Style="{StaticResource DarkTextBox}" MinHeight="34" MaxLength="600"/>
+ <TextBlock Text="{DynamicResource ClipRetention}" Style="{StaticResource Body}" Margin="0,8,0,5"/><ComboBox x:Name="ClipRetention" Style="{StaticResource DarkCombo}" Width="120" MinHeight="35" HorizontalAlignment="Left"/>
+ <WrapPanel Margin="0,8,0,0"><Button Content="{DynamicResource Save}" Click="ClipOptions_Changed" /><Button Content="{DynamicResource ClipClear}" Click="ClearClip_Click" Style="{StaticResource Danger}" /></WrapPanel></StackPanel></Border>
+   </StackPanel>
+   </ScrollViewer>
+  </DockPanel>
+  <ScrollViewer x:Name="WorkspacesPage" Grid.Column="1" Margin="34,27,26,20" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+   <StackPanel Margin="0,0,8,0" MaxWidth="1440">
+    <HeaderedContentControl Header="{DynamicResource Profiles}" Tag="{DynamicResource ProfilesPageHint}" Style="{StaticResource PageHeader}"><Button Content="{DynamicResource ScenariosNav}" Click="OpenScenarios_Click" Margin="8,0,0,0"/></HeaderedContentControl>
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Border Style="{StaticResource ControlCard}">
+      <StackPanel>
+       <DockPanel Margin="0,0,0,8">
+        <Border DockPanel.Dock="Left" Style="{StaticResource IconTile}" Width="32" Height="32" Margin="0,0,10,0">
+         <TextBlock Text="&#xE7F4;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <TextBlock Text="{DynamicResource LayoutProfilesTitle}" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+       </DockPanel>
+       <TextBlock Text="{DynamicResource LayoutProfilesHelp}" Style="{StaticResource Body}" MinHeight="38"/>
+       <TextBlock Text="{DynamicResource ProfileName}" Style="{StaticResource Body}" Margin="0,14,0,6"/>
+       <DockPanel Margin="0,0,0,15">
+        <Button Content="{DynamicResource Save}" Click="SaveLayoutProfile_Click" Style="{StaticResource DiskPrimary}" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+        <TextBox x:Name="LayoutProfileName" MaxLength="64" MinHeight="37" AutomationProperties.Name="{DynamicResource ProfileName}" VerticalContentAlignment="Center" Style="{StaticResource DarkTextBox}"/>
+       </DockPanel>
+       <DockPanel Margin="0,0,0,7">
+        <Border DockPanel.Dock="Right" Style="{StaticResource AccentChip}"><TextBlock x:Name="LayoutProfileCount" Foreground="{StaticResource AccentBrush}"/></Border>
+        <TextBlock Text="{DynamicResource ProfileList}" Style="{StaticResource Body}" VerticalAlignment="Center"/>
+       </DockPanel>
+       <Grid>
+        <ListBox x:Name="LayoutProfiles" Height="132" SelectionChanged="LayoutProfileSelection_Changed">
+         <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" Margin="7" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock x:Name="LayoutProfileEmpty" Text="{DynamicResource NoSavedLayouts}" Style="{StaticResource EmptyPreview}"/>
+       </Grid>
+       <WrapPanel Margin="0,10,0,0">
+        <Button Content="{DynamicResource Preview}" Click="PreviewLayoutProfile_Click" x:Name="LayoutPreviewAction" IsEnabled="False"/>
+        <Button Content="{DynamicResource Delete}" Click="DeleteLayoutProfile_Click" x:Name="LayoutDeleteAction" Style="{StaticResource Danger}" IsEnabled="False"/>
+       </WrapPanel>
+       <TextBlock x:Name="ArrangementStatus" Style="{StaticResource Body}"/>
+      </StackPanel>
+     </Border>
+     <Border Style="{StaticResource ControlCard}" Grid.Column="2">
+      <StackPanel>
+       <DockPanel Margin="0,0,0,8">
+        <Border DockPanel.Dock="Left" Style="{StaticResource IconTile}" Width="32" Height="32" Margin="0,0,10,0">
+         <TextBlock Text="&#xE7AD;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <TextBlock Text="{DynamicResource OrientationProfilesTitle}" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+       </DockPanel>
+       <TextBlock Text="{DynamicResource ProfileHint}" Style="{StaticResource Body}" MinHeight="38"/>
+       <TextBlock Text="{DynamicResource ProfileName}" Style="{StaticResource Body}" Margin="0,14,0,6"/>
+       <DockPanel Margin="0,0,0,15">
+        <Button Content="{DynamicResource Save}" Click="SaveWorkspace_Click" Style="{StaticResource DiskPrimary}" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+        <TextBox x:Name="WorkspaceNameBox" MaxLength="64" MinHeight="37" AutomationProperties.Name="{DynamicResource ProfileName}" VerticalContentAlignment="Center" Style="{StaticResource DarkTextBox}"/>
+       </DockPanel>
+       <DockPanel Margin="0,0,0,7">
+        <Border DockPanel.Dock="Right" Style="{StaticResource AccentChip}"><TextBlock x:Name="WorkspaceCount" Foreground="{StaticResource AccentBrush}"/></Border>
+        <TextBlock Text="{DynamicResource ProfileList}" Style="{StaticResource Body}" VerticalAlignment="Center"/>
+       </DockPanel>
+       <Grid>
+        <ListBox x:Name="WorkspaceList" Height="132" SelectionChanged="WorkspaceList_SelectionChanged" MouseDoubleClick="WorkspaceDoubleClick">
+         <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="7,4">
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Description}" Style="{StaticResource Body}"/>
+         </StackPanel></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock x:Name="WorkspaceEmpty" Text="{DynamicResource Empty}" Style="{StaticResource EmptyPreview}"/>
+       </Grid>
+       <WrapPanel Margin="0,10,0,0">
+        <Button Content="{DynamicResource Preview}" Click="ApplyWorkspace_Click" x:Name="ApplyWorkspaceButton"/>
+        <Button Content="{DynamicResource Delete}" Click="DeleteWorkspace_Click" x:Name="DeleteWorkspaceButton" Style="{StaticResource Danger}"/>
+       </WrapPanel>
+       <TextBlock x:Name="WorkspaceDetails" Style="{StaticResource Body}"/>
+       <TextBlock x:Name="WorkspaceStatus" Style="{StaticResource Body}"/>
+      </StackPanel>
+     </Border>
+    </Grid>
+    <Border Style="{StaticResource ControlCard}" Margin="0,16,0,0">
+     <DockPanel>
+      <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0">
+       <Button Content="{DynamicResource ExportProfiles}" Click="ExportProfiles_Click"/>
+       <Button Content="{DynamicResource ImportProfiles}" Click="ImportProfiles_Click"/>
+      </WrapPanel>
+      <StackPanel>
+       <TextBlock Text="{DynamicResource BackupTitle}" Style="{StaticResource H2}"/>
+       <TextBlock Text="{DynamicResource BackupHint}" Style="{StaticResource Body}" Margin="0,6,0,0"/>
+       <TextBlock x:Name="BackupStatus" Style="{StaticResource Body}"/>
+      </StackPanel>
+     </DockPanel>
+    </Border>
+   </StackPanel>
+  </ScrollViewer>
+  <ScrollViewer x:Name="ScenariosPage" Grid.Column="1" Margin="34,27,26,20" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+   <StackPanel Margin="0,0,8,0" MaxWidth="1440">
+    <HeaderedContentControl Header="{DynamicResource ScenariosNav}" Tag="{DynamicResource ScenarioHint}" Style="{StaticResource PageHeader}">
+     <Button Content="{DynamicResource Profiles}" Click="NavWorkspaces_Click" Margin="8,0,0,0"/>
+    </HeaderedContentControl>
+    <Border Style="{StaticResource SegHost}" Margin="0,-5,0,13">
+     <WrapPanel>
+      <RadioButton x:Name="ManualScenarioTab" Style="{StaticResource Seg}" Content="{DynamicResource ScenarioManual}" GroupName="ScenarioSections" IsChecked="True" Click="ScenarioTab_Click"/>
+      <RadioButton x:Name="AutomaticScenarioTab" Style="{StaticResource Seg}" Content="{DynamicResource RulesTitle}" GroupName="ScenarioSections" Click="ScenarioTab_Click"/>
+     </WrapPanel>
+    </Border>
+    <Border Style="{StaticResource ControlCard}" Visibility="{Binding IsChecked, ElementName=ManualScenarioTab, Converter={StaticResource BoolVis}}">
+     <StackPanel>
+      <TextBlock Text="{DynamicResource ScenarioManual}" Style="{StaticResource H2}" Margin="0,0,0,12"/>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <StackPanel>
+        <TextBlock Text="{DynamicResource ScenarioNameLabel}" Style="{StaticResource Body}" Margin="0,0,0,4"/>
+        <TextBox x:Name="ScenarioName" MaxLength="64" MinHeight="37" Style="{StaticResource DarkTextBox}"
+                 AutomationProperties.Name="{DynamicResource ScenarioNameLabel}"/>
+        <TextBlock Text="{DynamicResource LayoutProfilesTitle}" Style="{StaticResource Body}" Margin="0,9,0,4"/>
+        <ComboBox x:Name="ScenarioLayout" Style="{StaticResource DarkCombo}" DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource LayoutProfilesTitle}"/>
+        <TextBlock Text="{DynamicResource AudioScenes}" Style="{StaticResource Body}" Margin="0,9,0,4"/>
+        <ComboBox x:Name="ScenarioAudio" Style="{StaticResource DarkCombo}" DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource AudioScenes}"/>
+        <TextBlock Text="{DynamicResource CaptureModeLabel}" Style="{StaticResource Body}" Margin="0,9,0,4"/>
+        <ComboBox x:Name="ScenarioSnap" Style="{StaticResource DarkCombo}" DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource CaptureModeLabel}"/>
+        <TextBlock Text="{DynamicResource ScenarioDelivery}" Style="{StaticResource Body}" Margin="0,9,0,4"/>
+        <ComboBox x:Name="ScenarioDelivery" Style="{StaticResource DarkCombo}" DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource ScenarioDelivery}"/>
+        <CheckBox x:Name="ScenarioInputs" Content="{DynamicResource ScenarioInputs}" Style="{StaticResource GoldCheckBox}" Margin="0,9,0,0"/>
+        <Button Content="{DynamicResource Save}" Click="SaveScenario_Click" HorizontalAlignment="Left" Style="{StaticResource DiskPrimary}" Margin="0,11,0,0"/>
+       </StackPanel>
+       <StackPanel Grid.Column="2">
+        <TextBlock Text="{DynamicResource SavedScenarios}" Style="{StaticResource Body}" Margin="0,0,0,4"/>
+        <Grid>
+         <ListBox x:Name="ScenarioList" DisplayMemberPath="Name" SelectionChanged="ScenarioSelection_Changed" Height="144"/>
+         <TextBlock Text="{DynamicResource ScenarioEmpty}">
+          <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource EmptyPreview}">
+           <Setter Property="Visibility" Value="Collapsed"/>
+           <Style.Triggers><DataTrigger Binding="{Binding Items.Count, ElementName=ScenarioList}" Value="0">
+            <Setter Property="Visibility" Value="Visible"/>
+           </DataTrigger></Style.Triggers>
+          </Style></TextBlock.Style>
+         </TextBlock>
+        </Grid>
+        <WrapPanel Margin="0,9,0,0">
+         <Button x:Name="ScenarioApply" Content="{DynamicResource Apply}" Click="ApplyScenario_Click" IsEnabled="False"/>
+         <Button x:Name="ScenarioAssign" Content="{DynamicResource ScenarioAssign}" Click="AssignScenario_Click" IsEnabled="False"/>
+         <Button x:Name="ScenarioDelete" Content="{DynamicResource Delete}" Click="DeleteScenario_Click" Style="{StaticResource Danger}" IsEnabled="False"/>
+        </WrapPanel>
+        <TextBlock x:Name="ScenarioBinding" Style="{StaticResource Body}" Margin="0,6,0,0"/>
+       </StackPanel>
+      </Grid>
+      <TextBlock x:Name="ScenarioStatus" Style="{StaticResource Body}" Foreground="{StaticResource AccentBrush}" Margin="0,9,0,0"/>
+     </StackPanel>
+    </Border>
+    <Border Style="{StaticResource ControlCard}" Visibility="{Binding IsChecked, ElementName=AutomaticScenarioTab, Converter={StaticResource BoolVis}}">
+     <StackPanel>
+      <TextBlock Text="{DynamicResource RulesTitle}" Style="{StaticResource H2}"/>
+      <TextBlock Text="{DynamicResource RulesHint}" Style="{StaticResource Body}" Margin="0,5,0,12"/>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <StackPanel>
+        <TextBlock Text="{DynamicResource RuleEvent}" Style="{StaticResource Body}" Margin="0,0,0,5"/>
+        <ComboBox x:Name="RuleEvent" DisplayMemberPath="Label" Style="{StaticResource DarkCombo}" SelectionChanged="RuleChoice_Changed"/>
+        <TextBlock Text="{DynamicResource RuleTrigger}" Style="{StaticResource Body}" Margin="0,8,0,5"/>
+        <TextBox x:Name="RuleAppName" Style="{StaticResource DarkTextBox}" MinHeight="36" MaxLength="260" ToolTip="game.exe"
+                 AutomationProperties.Name="{DynamicResource RuleTrigger}"/>
+        <ComboBox x:Name="RuleDisplay" DisplayMemberPath="Label" Style="{StaticResource DarkCombo}" Visibility="Collapsed"/>
+        <TextBlock Text="{DynamicResource Scenarios}" Style="{StaticResource Body}" Margin="0,8,0,5"/>
+        <ComboBox x:Name="RuleScenario" DisplayMemberPath="Name" Style="{StaticResource DarkCombo}"/>
+        <Button Content="{DynamicResource Save}" Click="SaveRule_Click" Style="{StaticResource DiskPrimary}" HorizontalAlignment="Left" Margin="0,9,0,0"/>
+       </StackPanel>
+       <StackPanel Grid.Column="2">
+        <TextBlock Text="{DynamicResource SavedRules}" Style="{StaticResource Body}" Margin="0,0,0,5"/>
+        <Grid>
+         <ListBox x:Name="RuleList" DisplayMemberPath="Label" Height="137" SelectionChanged="RuleChoice_Changed"/>
+         <TextBlock Text="{DynamicResource RulesEmpty}">
+          <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource EmptyPreview}">
+           <Setter Property="Visibility" Value="Collapsed"/>
+           <Style.Triggers><DataTrigger Binding="{Binding Items.Count, ElementName=RuleList}" Value="0">
+            <Setter Property="Visibility" Value="Visible"/>
+           </DataTrigger></Style.Triggers>
+          </Style></TextBlock.Style>
+         </TextBlock>
+        </Grid>
+        <WrapPanel Margin="0,8,0,0">
+         <Button x:Name="RuleToggle" Content="{DynamicResource RuleToggle}" Click="ToggleRule_Click" IsEnabled="False"/>
+         <Button x:Name="RuleDelete" Content="{DynamicResource Delete}" Click="DeleteRule_Click" Style="{StaticResource Danger}" IsEnabled="False"/>
+        </WrapPanel>
+        <Button x:Name="RuleProposal" Content="{DynamicResource RuleProposal}" Click="OpenRuleProposal_Click" IsEnabled="False" HorizontalAlignment="Left"/>
+       </StackPanel>
+      </Grid>
+      <TextBlock x:Name="RuleStatus" Style="{StaticResource Body}" Margin="0,8,0,0"/>
+     </StackPanel>
+    </Border>
+   </StackPanel>
+  </ScrollViewer>
+
+  <ScrollViewer x:Name="HotkeysPage" Grid.Column="1" Margin="34,27,26,20" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+   <StackPanel Margin="0,0,8,0" MaxWidth="1440">
+    <HeaderedContentControl Header="{DynamicResource Shortcuts}" Tag="{DynamicResource ShortcutsPageHint}" Style="{StaticResource PageHeader}"/>
+    <Border Style="{StaticResource Tip}" Margin="0,0,0,14" Padding="14,11">
+     <StackPanel>
+      <TextBlock Text="{DynamicResource ShortcutsHelpTitle}" Style="{StaticResource H2}"/>
+      <TextBlock Text="{DynamicResource Modifiers}" Style="{StaticResource Body}" Margin="0,4,0,0"/>
+     </StackPanel>
+    </Border>
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Border Style="{StaticResource ControlCard}" VerticalAlignment="Top"><StackPanel><TextBlock Text="{DynamicResource Display}" Style="{StaticResource H2}" Margin="0,0,0,12"/><TextBlock x:Name="RotateCombinationLabel" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,7"/><ComboBox x:Name="RotateKeyPicker" Style="{StaticResource DarkCombo}" MinHeight="37" SelectionChanged="HotkeyPicker_SelectionChanged">
+ <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+</ComboBox><CheckBox x:Name="RotateHotkeyCheck" Content="{DynamicResource EnableRotate}" Style="{StaticResource GoldCheckBox}" Checked="HotkeyEnabled_Changed" Unchecked="HotkeyEnabled_Changed" Margin="0,10,0,0"/></StackPanel></Border><Border Style="{StaticResource ControlCard}" Grid.Column="2" VerticalAlignment="Top"><StackPanel><TextBlock Text="{DynamicResource Sound}" Style="{StaticResource H2}" Margin="0,0,0,12"/><TextBlock x:Name="VolumeDownCombinationLabel" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,7"/><ComboBox x:Name="VolumeDownKeyPicker" Style="{StaticResource DarkCombo}" MinHeight="37" SelectionChanged="HotkeyPicker_SelectionChanged">
+ <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+</ComboBox>
+  <TextBlock x:Name="VolumeUpCombinationLabel" Foreground="{StaticResource AccentBrush}" Margin="0,12,0,7"/><ComboBox x:Name="VolumeUpKeyPicker" Style="{StaticResource DarkCombo}" MinHeight="37" SelectionChanged="HotkeyPicker_SelectionChanged">
+ <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+</ComboBox><CheckBox x:Name="VolumeHotkeysCheck" Content="{DynamicResource EnableVolume}" Style="{StaticResource GoldCheckBox}" Checked="HotkeyEnabled_Changed" Unchecked="HotkeyEnabled_Changed" Margin="0,10,0,0"/></StackPanel></Border></Grid><TextBlock x:Name="HotkeyStatus" Style="{StaticResource Body}" Margin="0,15,0,0"/>
+ <Border Style="{StaticResource ControlCard}" Margin="0,12,0,0"><StackPanel><TextBlock Text="{DynamicResource FindCommand}" Style="{StaticResource H2}" Margin="0,0,0,12"/><TextBlock Text="{DynamicResource PaletteHint}" Style="{StaticResource Body}" Margin="0,0,0,7"/><WrapPanel Margin="0,6,0,0"><Button Content="{DynamicResource FindCommand}" Click="OpenPalette_Click"/><Button Content="{DynamicResource OverlayTitle}" Click="Overlay_Click"/></WrapPanel></StackPanel></Border>
+       <Border Style="{StaticResource ControlCard}" Margin="0,12,0,0">
+     <StackPanel>
+      <TextBlock Text="Enigma Snap · Enigma Clip" Style="{StaticResource H2}" Margin="0,0,0,9"/>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="170"/></Grid.ColumnDefinitions>
+       <StackPanel><TextBlock Text="{DynamicResource ShortcutActionLabel}" Style="{StaticResource Body}" Margin="0,0,0,5"/>
+       <ComboBox x:Name="ToolkitCommand" AutomationProperties.Name="{DynamicResource ShortcutActionLabel}" Style="{StaticResource DarkCombo}" MinHeight="35" SelectionChanged="ToolkitCommand_Changed">
+        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+       </ComboBox></StackPanel>
+       <StackPanel Grid.Column="2"><TextBlock Text="{DynamicResource ShortcutKeyLabel}" Style="{StaticResource Body}" Margin="0,0,0,5"/>
+       <ComboBox x:Name="ToolkitKey" AutomationProperties.Name="{DynamicResource ShortcutKeyLabel}" Style="{StaticResource DarkCombo}" MinHeight="35">
+        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+       </ComboBox></StackPanel>
+      </Grid>
+      <Button Content="{DynamicResource Save}" Click="SaveToolkitKey_Click" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+      <TextBlock x:Name="ToolkitHotkeyStatus" Style="{StaticResource Body}" Margin="0,9,0,0"/>
+     </StackPanel>
+    </Border></StackPanel>
+  </ScrollViewer>
+  <ScrollViewer x:Name="AboutPage" Grid.Column="1" Margin="34,27,26,20" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+   <StackPanel Margin="0,0,8,0" MaxWidth="1440">
+    <HeaderedContentControl Header="{DynamicResource AboutTitle}" Tag="{DynamicResource AboutHint}" Style="{StaticResource PageHeader}"/>
+    <Border Style="{StaticResource ControlCard}">
+     <DockPanel>
+      <Image DockPanel.Dock="Left" Source="Assets/enigma-control.png" Width="76" Height="76" Margin="0,0,17,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+      <StackPanel VerticalAlignment="Center">
+       <TextBlock Text="Enigma Control" Style="{StaticResource H1}"/>
+       <TextBlock Text="4.0.1 · Windows x64" Foreground="{StaticResource AccentBrush}" Margin="0,5,0,0"/>
+      </StackPanel>
+     </DockPanel>
+    </Border>
+    <Border Style="{StaticResource ControlCard}" Margin="0,14,0,0">
+     <StackPanel>
+      <TextBlock Text="{DynamicResource GuideTitle}" Style="{StaticResource H2}"/>
+      <TextBlock Text="{DynamicResource GuideOverviewNew}" Style="{StaticResource Body}" Margin="0,5,0,10"/>
+      <Button x:Name="StartGuideButton" Content="{DynamicResource GuideStart}" Click="StartGuide_Click" Style="{StaticResource DiskPrimary}" HorizontalAlignment="Left"/>
+      <Border x:Name="GuidePanel" Style="{StaticResource Tip}" Visibility="Collapsed" Margin="0,12,0,0" Padding="15">
+       <StackPanel>
+        <StackPanel x:Name="GuideStepContent">
+         <DockPanel>
+          <TextBlock x:Name="GuideStepNumber" DockPanel.Dock="Right" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+          <TextBlock x:Name="GuideStepTitle" Style="{StaticResource H2}"/>
+         </DockPanel>
+         <TextBlock x:Name="GuideStepBody" Style="{StaticResource Body}" Margin="0,8,0,13"/>
+        </StackPanel>
+        <WrapPanel>
+         <Button x:Name="GuidePrevious" Content="{DynamicResource GuidePrevious}" Click="GuidePrevious_Click"/>
+         <Button x:Name="GuideNext" Content="{DynamicResource GuideNext}" Click="GuideNext_Click" Style="{StaticResource DiskPrimary}" Margin="0,0,8,7"/>
+         <Button Content="{DynamicResource GuideOpenPage}" Click="GuideOpen_Click"/>
+        </WrapPanel>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+    </Border>
+    <Border Style="{StaticResource ControlCard}" Margin="0,14,0,0">
+     <StackPanel>
+      <TextBlock Text="{DynamicResource AboutLocalTitle}" Style="{StaticResource H2}"/>
+      <TextBlock Text="{DynamicResource AboutLocalBody}" Style="{StaticResource Body}" Margin="0,6,0,0"/>
+     </StackPanel>
+    </Border>
+   </StackPanel>
+  </ScrollViewer>
+  <ScrollViewer x:Name="SettingsPage" Grid.Column="1" Margin="34,27,26,20" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+   <StackPanel Margin="0,0,8,0" MaxWidth="1440">
+    <HeaderedContentControl Header="{DynamicResource Settings}" Tag="{DynamicResource SettingsPageHint}" Style="{StaticResource PageHeader}"/>
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Border Style="{StaticResource ControlCard}" VerticalAlignment="Top"><StackPanel><TextBlock Text="{DynamicResource Appearance}" Style="{StaticResource H2}" Margin="0,0,0,12"/><TextBlock Text="{DynamicResource Language}" Style="{StaticResource Body}" Margin="0,0,0,7"/><ComboBox x:Name="LanguagePicker" Style="{StaticResource DarkCombo}" MinHeight="37" SelectionChanged="Language_Changed">
+ <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+</ComboBox><CheckBox x:Name="MotionSetting" Content="{DynamicResource Motion}" Style="{StaticResource GoldCheckBox}" Checked="MotionSetting_Changed" Unchecked="MotionSetting_Changed" Margin="0,10,0,0"/><CheckBox x:Name="IntroSetting" Content="{DynamicResource ShowIntro}" Style="{StaticResource GoldCheckBox}" Checked="MotionSetting_Changed" Unchecked="MotionSetting_Changed" Margin="0,10,0,0"/>
+  <Button Content="{DynamicResource PreviewIntro}" Click="PreviewIntro_Click" x:Name="IntroPreviewButton" HorizontalAlignment="Left" Margin="0,13,0,0"/></StackPanel></Border><Border Style="{StaticResource ControlCard}" Grid.Column="2" VerticalAlignment="Top"><StackPanel><TextBlock Text="{DynamicResource Behavior}" Style="{StaticResource H2}" Margin="0,0,0,12"/><CheckBox x:Name="StartupCheck" Content="{DynamicResource Start}" Style="{StaticResource GoldCheckBox}" Checked="StartupCheck_Changed" Unchecked="StartupCheck_Changed" Margin="0,10,0,0"/><CheckBox x:Name="OverlaySetting" Content="{DynamicResource VolumeOverlay}" Style="{StaticResource GoldCheckBox}" Checked="OverlaySetting_Changed" Unchecked="OverlaySetting_Changed" Margin="0,10,0,0"/><TextBlock x:Name="StartupStatus" Style="{StaticResource Body}" Margin="0,8,0,0"/></StackPanel></Border></Grid><Border Style="{StaticResource ControlCard}" Margin="0,14,0,0">
+     <DockPanel>
+      <Button DockPanel.Dock="Right" Content="{DynamicResource Exit}" Click="ExitApplication_Click" Style="{StaticResource Danger}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+      <TextBlock Text="{DynamicResource SettingsExitHint}" Style="{StaticResource Body}" VerticalAlignment="Center"/>
+     </DockPanel>
+    </Border>
+   </StackPanel>
+  </ScrollViewer>
+
+ </Grid>
+ </DockPanel>
+ <Grid x:Name="CommandOverlay" Visibility="Collapsed" Panel.ZIndex="9" Background="#C0000000" KeyboardNavigation.TabNavigation="Cycle"
+       MouseLeftButtonDown="CommandOverlay_MouseLeftButtonDown">
+  <Border x:Name="CommandPanel" Style="{StaticResource FloatingCard}" Width="555" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,78,0,0">
+   <StackPanel>
+    <DockPanel Margin="0,0,0,12">
+     <Button Content="Esc" Click="ClosePalette_Click" DockPanel.Dock="Right" Style="{StaticResource Link}" Margin="8,0,0,0"/>
+     <TextBlock Text="{DynamicResource FindCommand}" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+    </DockPanel>
+    <TextBlock Text="{DynamicResource CommandHint}" Style="{StaticResource Body}" Margin="0,0,0,8"/>
+    <TextBox x:Name="CommandQuery" Style="{StaticResource DarkTextBox}" MinHeight="42" MaxLength="100"
+             AutomationProperties.Name="{DynamicResource FindCommand}" TextChanged="CommandQuery_Changed"/>
+    <ListBox x:Name="CommandResults" MaxHeight="270" Margin="0,12,0,0"
+             Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}" BorderBrush="{StaticResource LineBrush}"
+             MouseDoubleClick="CommandList_DoubleClick" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+     <ListBox.ItemTemplate><DataTemplate><DockPanel Margin="7,6">
+      <TextBlock DockPanel.Dock="Right" Text="{Binding Group}" Foreground="{StaticResource MutedBrush}" Margin="12,0,0,0"/>
+      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+     </DockPanel></DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock x:Name="CommandEmpty" Text="{DynamicResource NoCommands}" Style="{StaticResource Body}" Margin="0,12,0,0" Visibility="Collapsed"/>
+    <TextBlock Text="↑ ↓   ·   Enter   ·   Esc" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,13,0,0"/>
+   </StackPanel>
+  </Border>
+ </Grid>
+ <Grid x:Name="IntroOverlay" Visibility="Collapsed" Panel.ZIndex="10" KeyDown="IntroOverlay_KeyDown" KeyboardNavigation.TabNavigation="Cycle">
+  <Grid.Resources>
+   <BitmapImage x:Key="IntroFrameImage" UriSource="Assets/intro-frame.png" DecodePixelWidth="256" CacheOption="OnLoad"/>
+   <BitmapImage x:Key="IntroTopLeftImage" UriSource="Assets/intro-top-left.png" DecodePixelWidth="256" CacheOption="OnLoad"/>
+   <BitmapImage x:Key="IntroTopRightImage" UriSource="Assets/intro-top-right.png" DecodePixelWidth="256" CacheOption="OnLoad"/>
+   <BitmapImage x:Key="IntroBottomLeftImage" UriSource="Assets/intro-bottom-left.png" DecodePixelWidth="256" CacheOption="OnLoad"/>
+   <BitmapImage x:Key="IntroAccentImage" UriSource="Assets/intro-accent.png" DecodePixelWidth="256" CacheOption="OnLoad"/>
+  </Grid.Resources>
+  <Grid.Background>
+   <RadialGradientBrush Center=".5,.43" GradientOrigin=".5,.43" RadiusX=".64" RadiusY=".74">
+    <GradientStop Color="#1F1F1B" Offset="0"/><GradientStop Color="#141413" Offset=".36"/><GradientStop Color="#0D0D0D" Offset=".78"/>
+   </RadialGradientBrush>
+  </Grid.Background>
+  <StackPanel x:Name="IntroContent" VerticalAlignment="Center" HorizontalAlignment="Center">
+   <Grid Width="160" Height="160" HorizontalAlignment="Center" Margin="0,0,0,30"
+         RenderOptions.BitmapScalingMode="Linear" RenderTransformOrigin=".5,.5">
+    <Grid.RenderTransform><ScaleTransform x:Name="IntroLogoScale"/></Grid.RenderTransform>
+    <Border x:Name="IntroOutline" Opacity="0" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" CornerRadius="33"
+            RenderTransformOrigin=".5,.5">
+     <Border.RenderTransform><ScaleTransform x:Name="IntroOutlineScale"/></Border.RenderTransform>
+    </Border>
+    <Image Source="{StaticResource IntroFrameImage}"/>
+    <Image x:Name="IntroTopLeft" Source="{StaticResource IntroTopLeftImage}" Opacity="0">
+     <Image.RenderTransform><TranslateTransform x:Name="IntroTopLeftOffset"/></Image.RenderTransform>
+    </Image>
+    <Image x:Name="IntroTopRight" Source="{StaticResource IntroTopRightImage}" Opacity="0">
+     <Image.RenderTransform><TranslateTransform x:Name="IntroTopRightOffset"/></Image.RenderTransform>
+    </Image>
+    <Image x:Name="IntroBottomLeft" Source="{StaticResource IntroBottomLeftImage}" Opacity="0">
+     <Image.RenderTransform><TranslateTransform x:Name="IntroBottomLeftOffset"/></Image.RenderTransform>
+    </Image>
+    <Image x:Name="IntroAccent" Source="{StaticResource IntroAccentImage}" Opacity="0">
+     <Image.RenderTransform><TranslateTransform x:Name="IntroAccentOffset"/></Image.RenderTransform>
+    </Image>
+   </Grid>
+   <TextBlock x:Name="IntroWordmark" Text="Enigma Control" Opacity="0" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold"
+              FontSize="38" HorizontalAlignment="Center">
+    <TextBlock.RenderTransform><TranslateTransform x:Name="IntroTitleOffset"/></TextBlock.RenderTransform>
+   </TextBlock>
+   <Grid Height="3" Width="160" Margin="0,25,0,0">
+    <Border Background="#35352E" CornerRadius="2"/>
+    <Border Background="{StaticResource AccentBrush}" CornerRadius="2">
+     <Border.RenderTransform><ScaleTransform x:Name="IntroProgressScale" ScaleX="0"/></Border.RenderTransform>
+    </Border>
+   </Grid>
+  </StackPanel>
+  <Button x:Name="IntroSkip" Content="{DynamicResource SkipIntro}" Click="SkipIntro_Click"
+          Style="{StaticResource Link}" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,26,22"/>
+ </Grid>
+ </Grid>
+</Window>

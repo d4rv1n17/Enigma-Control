@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Enigma Control">
+  <rect data-layer="frame" x="1" y="1" width="62" height="62" rx="13" fill="#302D2B"/>
+  <rect data-layer="frame" x="2" y="2" width="60" height="60" rx="12" fill="#191817"/>
+  <path data-layer="top-left" d="M10,10 H27.5 V27.5 H10 Z" fill="#F0EFED"/>
+  <path data-layer="top-right" d="M36.5,10 H54 V27.5 H36.5 Z" fill="#F0EFED"/>
+  <path data-layer="bottom-left" d="M10,36.5 H27.5 V54 H10 Z" fill="#F0EFED"/>
+  <path data-layer="accent" d="M36.5,36.5 H54 V54 Z" fill="#F4CC0C"/>
+</svg>

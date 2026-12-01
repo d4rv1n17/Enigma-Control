@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>EnigmaControl</AssemblyName>
+    <RootNamespace>EnigmaControl</RootNamespace>
+    <Product>Enigma Control</Product>
+    <Version>4.0.1</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The WPF entry point uses the manifest to set DPI awareness before creating any HWND. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <ApplicationIcon>Assets\enigma-control.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\enigma-control.png" />
+    <Resource Include="Assets\intro-*.png" />
+    <Content Include="Assets\enigma-control.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\enigma-control-mark.svg" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Assets\Read-ImageText.ps1" LogicalName="EnigmaControl.ReadImageText" />
+  </ItemGroup>
+</Project>
