@@ -8,3 +8,4 @@
 *.tmp
 *.zip
 settings.json*
+release/

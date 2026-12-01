@@ -13,6 +13,11 @@ public partial class App : System.Windows.Application
     protected override void OnStartup(StartupEventArgs e)
     {
         var background = e.Args.Contains("--background", StringComparer.OrdinalIgnoreCase);
+        if (!HubLink.EnsureLaunch(background))
+        {
+            Shutdown();
+            return;
+        }
         _openSignal = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\EnigmaControl.OpenWindow");
         _mutex = new Mutex(true, "Local\\EnigmaControl.SingleInstance", out _ownsMutex);
         if (!_ownsMutex)

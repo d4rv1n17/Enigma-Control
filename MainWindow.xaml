@@ -816,9 +816,16 @@
       <Image DockPanel.Dock="Left" Source="Assets/enigma-control.png" Width="76" Height="76" Margin="0,0,17,0" RenderOptions.BitmapScalingMode="HighQuality"/>
       <StackPanel VerticalAlignment="Center">
        <TextBlock Text="Enigma Control" Style="{StaticResource H1}"/>
-       <TextBlock Text="4.0.1 · Windows x64" Foreground="{StaticResource AccentBrush}" Margin="0,5,0,0"/>
+       <TextBlock Text="4.1.0 · Windows x64" Foreground="{StaticResource AccentBrush}" Margin="0,5,0,0"/>
       </StackPanel>
      </DockPanel>
+    </Border>
+    <Border Style="{StaticResource ControlCard}" Margin="0,14,0,0">
+     <StackPanel>
+      <TextBlock Text="Enigma Hub" Style="{StaticResource H2}"/>
+      <TextBlock Text="{DynamicResource HubUpdatesHint}" Style="{StaticResource Body}" Margin="0,5,0,10"/>
+      <Button Content="{DynamicResource OpenHub}" Click="OpenHub_Click" Style="{StaticResource DiskPrimary}" HorizontalAlignment="Left"/>
+     </StackPanel>
     </Border>
     <Border Style="{StaticResource ControlCard}" Margin="0,14,0,0">
      <StackPanel>

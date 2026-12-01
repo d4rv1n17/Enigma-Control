@@ -1,12 +1,12 @@
-# Enigma Control 4.0.1
+# Enigma Control 4.1.0
 
 Home opens with shortcuts to displays, sound, Snap, Recorder, Clip and scenarios. Use the grouped sidebar, section links, or Ctrl+K to find tools. Profiles and automatic scenarios have separate pages.
 
 ## Запуск / Getting started
 
-Распакуйте архив в отдельную папку и запустите `EnigmaControl.exe` из неё. В переносимую сборку Windows x64 уже входит .NET. Язык и автозапуск доступны в настройках. Закрытие окна сворачивает приложение в трей.
+Сначала установите [Enigma Hub 1.4.0+](https://github.com/d4rv1n17/Enigma-Hub/releases/latest), затем выберите Control в каталоге Hub. Он управляет установкой, проверкой файлов, обновлениями и удалением. Уже установленную переносимую версию можно подключить в библиотеке. Данные остаются в прежней папке. Ярлыки и фоновый автозапуск запускают продукт через Hub. Закрытие окна сворачивает Control в трей; перед обновлением выберите «Выход» в его меню. В пакет Windows x64 входит .NET, FFmpeg для записи устанавливается отдельно.
 
-Extract the entire ZIP and run `EnigmaControl.exe` from the extracted folder. The portable Windows x64 build includes .NET. Closing the window hides it in the tray.
+Install Enigma Hub 1.4.0+ first, then install Control from Hub's catalog. Hub manages verified downloads, installation, full-package verification, updates and removal. Existing portable installs can be connected. Shortcuts and Windows background startup launch through Hub without requiring an account or internet for installed apps. Background startup leaves Hub hidden. Closing Control hides it in the tray; use Exit before updating. The Windows x64 package includes .NET, but video recording requires a separately provided FFmpeg.
 
 Open **About → Start the guide** for a short introduction to displays, Snap, Recorder, Clip, scenarios and shortcuts.
 
@@ -60,7 +60,9 @@ Settings use an atomic save in the EnigmaControl folder under LocalAppData. A se
 
 ```powershell
 dotnet build EnigmaControl.csproj -c Release
-dotnet publish EnigmaControl.csproj -c Release -r win-x64 --self-contained true -o bin\Release\EnigmaControl390Portable
+dotnet publish EnigmaControl.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o bin\HubPackage
+dotnet build tests\Control.Checks\Control.Checks.csproj -c Release
+dotnet tests\Control.Checks\bin\Release\net10.0-windows\EnigmaControl.Checks.dll
 ```
 
 Preferences and workspaces are stored under `%LOCALAPPDATA%\EnigmaControl`. The app reads existing Enigma Pivot orientation profiles and settings when migrating.

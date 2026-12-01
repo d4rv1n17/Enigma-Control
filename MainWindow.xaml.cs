@@ -32,7 +32,7 @@ public partial class MainWindow : Window
     private readonly bool _backgroundStart;
     private readonly PreferencesStore _preferencesStore = new(SettingsPath, LegacySettingsPath);
     private readonly ControlPreferences _preferences;
-    private readonly PreferencesStore.LoadStatus _preferencesLoadStatus;
+    private PreferencesStore.LoadStatus _preferencesLoadStatus;
     private bool _preferenceSaveFailed;
     private readonly Forms.NotifyIcon _tray;
     private readonly Drawing.Icon _appIcon;
@@ -639,7 +639,9 @@ public partial class MainWindow : Window
     private bool TrySavePreferences()
     {
         var saved = _preferencesStore.TrySave(_preferences);
-        if (_preferenceSaveFailed != !saved)
+        var recovered = saved && _preferencesLoadStatus != PreferencesStore.LoadStatus.Normal;
+        if (saved) _preferencesLoadStatus = PreferencesStore.LoadStatus.Normal;
+        if (_preferenceSaveFailed != !saved || recovered)
         {
             _preferenceSaveFailed = !saved;
             UpdatePreferenceNotice(notifyTray: !saved);
@@ -780,6 +782,15 @@ public partial class MainWindow : Window
         Activate();
         TryPlayStartupIntro();
     }
+    private void OpenHub_Click(object sender, RoutedEventArgs e)
+    {
+        try { HubLink.Open("updates"); }
+        catch (Exception error) when (error is IOException or System.ComponentModel.Win32Exception or UnauthorizedAccessException)
+        {
+            System.Windows.MessageBox.Show(this, error.Message, "Enigma Hub", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
     private void ExitApplication_Click(object sender, RoutedEventArgs e) => ExitApplication();
     private void ExitApplication() { _allowClose = true; Close(); }
 

@@ -9,6 +9,8 @@ internal static class UiLanguage
     private static int _index;
     private static readonly Dictionary<string, string[]> Strings = new()
     {
+        ["OpenHub"] = ["Открыть Enigma Hub", "Open Enigma Hub", "Abrir Enigma Hub", "Enigma Hub öffnen", "Ouvrir Enigma Hub"],
+        ["HubUpdatesHint"] = ["Установкой и обновлениями управляет Enigma Hub. Записи, снимки, история и настройки сохраняются отдельно.", "Enigma Hub manages installation and updates. Recordings, captures, history and preferences are stored separately.", "Enigma Hub gestiona la instalación y las actualizaciones. Tus datos se guardan por separado.", "Enigma Hub verwaltet Installation und Updates. Aufnahmen und Einstellungen werden separat gespeichert.", "Enigma Hub gère l’installation et les mises à jour. Vos données sont conservées séparément."],
         ["ScenarioNameLabel"] = ["Название сценария", "Scenario name", "Nombre del escenario", "Szenarioname", "Nom du scénario"],
         ["SavedScenarios"] = ["Сохранённые сценарии", "Saved scenarios", "Escenarios guardados", "Gespeicherte Szenarien", "Scénarios enregistrés"],
         ["ScenarioEmpty"] = ["Сохраните первый сценарий, чтобы запускать его вручную или по правилу.", "Save your first scenario to run it manually or from a rule.", "Guarda tu primer escenario para usarlo manualmente o con una regla.", "Speichere ein Szenario, um es manuell oder per Regel auszuführen.", "Enregistrez un premier scénario pour le lancer manuellement ou par une règle."],

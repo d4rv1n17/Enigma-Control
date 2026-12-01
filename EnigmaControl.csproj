@@ -10,17 +10,18 @@
     <AssemblyName>EnigmaControl</AssemblyName>
     <RootNamespace>EnigmaControl</RootNamespace>
     <Product>Enigma Control</Product>
-    <Version>4.0.1</Version>
+    <Version>4.1.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- The WPF entry point uses the manifest to set DPI awareness before creating any HWND. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <ApplicationIcon>Assets\enigma-control.ico</ApplicationIcon>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\enigma-control.png" />
     <Resource Include="Assets\intro-*.png" />
-    <Content Include="Assets\enigma-control.ico" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="Assets\enigma-control-mark.svg" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\enigma-control.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="Assets\enigma-control-mark.svg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <EmbeddedResource Include="Assets\Read-ImageText.ps1" LogicalName="EnigmaControl.ReadImageText" />
   </ItemGroup>
 </Project>

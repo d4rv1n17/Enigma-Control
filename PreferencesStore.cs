@@ -92,13 +92,13 @@ internal sealed class PreferencesStore(string path, string legacyPath)
             preferences.ClipShelves ??= [];
             preferences.ToolkitKeys ??= [];
             preferences.ClipExcludedApps ??= "";
-            if (preferences.Workspaces.Any(item => item is null) ||
+            if (preferences.Workspaces.Any(item => item is null || string.IsNullOrWhiteSpace(item.Name)) ||
                 preferences.Arrangements.Any(item => item?.Screens is null || item.Screens.Any(screen => screen is null)) ||
-                preferences.AudioScenes.Any(item => item is null) ||
-                preferences.Scenarios.Any(item => item is null || item.Layout?.Any(screen => screen is null) == true) ||
+                preferences.AudioScenes.Any(item => item is null || string.IsNullOrWhiteSpace(item.Name)) ||
+                preferences.Scenarios.Any(item => item is null || string.IsNullOrWhiteSpace(item.Name) || item.Layout?.Any(screen => screen is null) == true) ||
                 preferences.OverlayPlacements.Any(item => item is null) ||
                 preferences.ScenarioRules.Any(item => item is null || string.IsNullOrWhiteSpace(item.Trigger)) ||
-                preferences.ClipShelves.Any(item => item?.Entries is null))
+                preferences.ClipShelves.Any(item => item?.Entries is null || string.IsNullOrWhiteSpace(item.Name)))
                 return (FileStatus.Invalid, null);
             return (FileStatus.Valid, preferences);
         }
