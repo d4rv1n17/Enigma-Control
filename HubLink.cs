@@ -77,7 +77,7 @@ public static class HubLink
         catch (Exception e) when (e is IOException or System.ComponentModel.Win32Exception or UnauthorizedAccessException)
         {
             System.Windows.MessageBox.Show(
-                "Enigma Control is part of Enigma Hub.\nInstall or restore Enigma Hub, then launch Disk again.\n\nhttps://enigmastudioo.com",
+                "Enigma Control is part of Enigma Hub.\nInstall or restore Enigma Hub 1.4.0 or newer, then launch Control again.\n\nhttps://enigmastudioo.com",
                 "Enigma Hub required", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
         }
         return false;
